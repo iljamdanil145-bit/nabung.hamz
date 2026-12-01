@@ -18,6 +18,18 @@
     --text: #eef1fa;
     --muted: #8b93ab;
     --grad: linear-gradient(135deg, #6366f1, #a855f7 50%, #ec4899);
+    --input-bg: #161927;
+    --modal-bg: #11131e;
+  }
+  [data-theme="light"] {
+    --bg: #f4f6fc;
+    --card: #ffffff;
+    --card2: #f1f4fa;
+    --line: rgba(15, 23, 42, 0.09);
+    --text: #0f172a;
+    --muted: #64748b;
+    --input-bg: #f1f4fa;
+    --modal-bg: #ffffff;
   }
   html { -webkit-text-size-adjust: 100%; }
   body {
@@ -32,6 +44,12 @@
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  [data-theme="light"] body {
+    background-image:
+      radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, 0.13), transparent 60%),
+      radial-gradient(700px 400px at 90% 8%, rgba(236, 72, 153, 0.08), transparent 60%);
   }
   .wrap { max-width: 760px; margin: 0 auto; padding: 22px 18px 0; }
 
@@ -46,20 +64,25 @@
   }
   .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.4px; }
   .brand p { font-size: 12px; color: var(--muted); margin-top: 1px; }
-  .date {
-    font-size: 12px; color: var(--muted); background: var(--card);
-    border: 1px solid var(--line); padding: 9px 13px; border-radius: 999px;
-    white-space: nowrap;
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 13px;
+    background: var(--card); border: 1px solid var(--line); color: var(--text);
+    font-size: 17px; cursor: pointer; display: grid; place-items: center;
+    transition: 0.2s; font-family: inherit;
   }
+  .icon-btn:hover { border-color: rgba(139, 92, 246, 0.5); transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(0.94); }
 
   /* ---------- Hero ---------- */
   .hero {
     position: relative; overflow: hidden;
-    background: linear-gradient(160deg, #151829, #0d0f19);
-    border: 1px solid var(--line);
+    background: linear-gradient(160deg, #1a1e30, #0d0f19);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 26px; padding: 24px 22px;
-    margin-bottom: 28px;
+    margin-bottom: 16px;
     box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.9);
+    color: #fff;
   }
   .hero::before {
     content: ''; position: absolute; top: -140px; right: -80px;
@@ -67,21 +90,58 @@
     background: radial-gradient(circle, rgba(168, 85, 247, 0.35), transparent 65%);
     filter: blur(20px); pointer-events: none;
   }
-  .hero-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+  .hero-label { font-size: 13px; color: rgba(255,255,255,0.62); margin-bottom: 8px; font-weight: 500; }
   .hero-value {
     font-size: clamp(30px, 8vw, 38px); font-weight: 800; letter-spacing: -1.4px;
     background: linear-gradient(90deg, #ffffff, #c7d2fe);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     margin-bottom: 12px; line-height: 1.1;
   }
-  .hero-meta { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); margin-bottom: 16px; flex-wrap: wrap; }
-  .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); opacity: 0.6; }
-  .hero-bar { height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+  .hero-meta { display: flex; align-items: center; gap: 9px; font-size: 12px; color: rgba(255,255,255,0.55); margin-bottom: 16px; flex-wrap: wrap; }
+  .dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.5); }
+  .hero-bar { height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
   .hero-bar-fill {
     height: 100%; border-radius: 999px; width: 0; background: var(--grad);
     transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 0 18px rgba(168, 85, 247, 0.7);
   }
+
+  /* ---------- Stats Grid ---------- */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 22px;
+  }
+  @media (min-width: 560px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px;
+    transition: 0.2s;
+  }
+  .stat:hover { border-color: rgba(255,255,255,0.15); }
+  .stat-icon { font-size: 16px; margin-bottom: 6px; }
+  .stat-value { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 2px; }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+  /* ---------- Chart ---------- */
+  .chart-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 18px 16px 14px; margin-bottom: 26px;
+  }
+  .chart-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .chart-head h3 { font-size: 13.5px; font-weight: 700; }
+  .chart-head span { font-size: 11px; color: var(--muted); }
+  .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 90px; }
+  .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; gap: 8px; }
+  .chart-bar-track {
+    flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center;
+    background: transparent;
+  }
+  .chart-bar {
+    width: 100%; max-width: 34px; border-radius: 6px;
+    background: var(--grad); transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 3px;
+  }
+  .chart-bar.empty { background: var(--line); }
+  .chart-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .chart-label.today { color: #a5b4fc; font-weight: 800; }
 
   /* ---------- Section ---------- */
   .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -92,6 +152,48 @@
   }
   .text-btn:hover { background: rgba(99, 102, 241, 0.14); }
 
+  /* ---------- Toolbar ---------- */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .search-wrap {
+    flex: 1; position: relative; display: flex; align-items: center;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 13px; padding: 0 14px; transition: 0.2s;
+  }
+  .search-wrap:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14); }
+  .search-wrap svg { width: 16px; height: 16px; color: var(--muted); flex: 0 0 auto; }
+  .search-wrap input {
+    flex: 1; background: none; border: none; outline: none; color: var(--text);
+    padding: 12px 8px; font-family: inherit; font-size: 13.5px; font-weight: 500;
+  }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .select-wrap { position: relative; flex: 0 0 130px; }
+  .select-wrap select {
+    appearance: none; -webkit-appearance: none; width: 100%;
+    background: var(--card); border: 1px solid var(--line); color: var(--text);
+    border-radius: 13px; padding: 12px 32px 12px 13px; font-family: inherit;
+    font-size: 13px; font-weight: 600; cursor: pointer; outline: none; transition: 0.2s;
+  }
+  .select-wrap select:hover { border-color: rgba(139, 92, 246, 0.4); }
+  .select-wrap::after {
+    content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; color: var(--muted); font-size: 11px;
+  }
+
+  /* ---------- Filter Tabs ---------- */
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .filter-tab {
+    background: var(--card); border: 1px solid var(--line); color: var(--muted);
+    padding: 9px 15px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit; white-space: nowrap; transition: 0.15s;
+  }
+  .filter-tab:hover { color: var(--text); }
+  .filter-tab.active {
+    background: rgba(99, 102, 241, 0.16); color: #c7d2fe;
+    border-color: rgba(99, 102, 241, 0.45);
+  }
+  [data-theme="light"] .filter-tab.active { color: #4f46e5; }
+
   /* ---------- Goals ---------- */
   .goals { display: grid; gap: 13px; margin-bottom: 30px; }
   @media (min-width: 640px) { .goals { grid-template-columns: 1fr 1fr; } }
@@ -100,10 +202,16 @@
     border-radius: 20px; padding: 16px;
     transition: transform 0.2s, border-color 0.2s;
     animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+    cursor: pointer; position: relative;
   }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-  .goal:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.14); }
-  .goal-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .goal:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.16); }
+  .goal.pinned { border-color: rgba(250, 204, 21, 0.35); }
+  .goal.pinned::after {
+    content: ''; position: absolute; top: 10px; left: 10px; width: 4px; height: 4px;
+    border-radius: 50%; background: #facc15; box-shadow: 0 0 8px #facc15; opacity: 0;
+  }
+  .goal-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .goal-emoji {
     width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px;
     display: grid; place-items: center; font-size: 21px;
@@ -116,33 +224,49 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .goal-text p { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .goal-text p strong { color: #dbe0f5; font-weight: 700; }
-  .del {
-    background: none; border: none; color: var(--muted); font-size: 15px;
+  .goal-text p strong { color: var(--text); font-weight: 700; opacity: 0.95; }
+  .goal-actions-top { display: flex; gap: 2px; flex: 0 0 auto; }
+  .mini-btn {
+    background: none; border: none; color: var(--muted); font-size: 14px;
     cursor: pointer; padding: 6px; border-radius: 8px; line-height: 1;
-    transition: 0.15s; flex: 0 0 auto;
+    transition: 0.15s; width: 30px; height: 30px; display: grid; place-items: center;
   }
-  .del:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
-  .bar { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; margin-bottom: 12px; }
+  .mini-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+  .mini-btn.del:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+  .mini-btn.pin.active { color: #facc15; }
+
+  .bar { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 10px; }
   .bar-fill {
     height: 100%; border-radius: 999px; width: 0;
     background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 55%, #ffffff));
     transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   }
+
+  .goal-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+  .badge {
+    font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 7px;
+    background: var(--card2); color: var(--muted); border: 1px solid var(--line);
+    white-space: nowrap; letter-spacing: 0.1px;
+  }
+  .badge.warn { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.28); }
+  .badge.danger { background: rgba(248, 113, 113, 0.12); color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
+  .badge.success { background: rgba(74, 222, 128, 0.12); color: #4ade80; border-color: rgba(74, 222, 128, 0.3); }
+
   .goal-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .pct { font-size: 11.5px; font-weight: 700; color: var(--c); letter-spacing: 0.2px; }
+  .pct { font-size: 11.5px; font-weight: 800; color: var(--c); letter-spacing: 0.2px; }
   .goal-actions { display: flex; gap: 6px; }
   .btn-ghost, .btn-chip {
     font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
     border-radius: 10px; padding: 8px 11px; transition: 0.15s; border: 1px solid var(--line);
   }
   .btn-ghost { background: transparent; color: var(--muted); }
-  .btn-ghost:hover { color: #fff; border-color: rgba(255, 255, 255, 0.2); }
+  .btn-ghost:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
   .btn-chip {
     background: color-mix(in srgb, var(--c) 18%, transparent);
     border-color: color-mix(in srgb, var(--c) 40%, transparent);
     color: color-mix(in srgb, var(--c) 55%, #ffffff);
   }
+  [data-theme="light"] .btn-chip { color: color-mix(in srgb, var(--c) 70%, #000); }
   .btn-chip:hover { background: color-mix(in srgb, var(--c) 30%, transparent); }
 
   /* ---------- Empty ---------- */
@@ -151,6 +275,8 @@
   .empty h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
   .empty p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
   .empty .btn-primary { max-width: 200px; margin: 0 auto; }
+  .empty.filtered { padding: 30px 20px; }
+  .empty.filtered .empty-icon { font-size: 32px; }
 
   /* ---------- History ---------- */
   .history { display: flex; flex-direction: column; gap: 8px; }
@@ -190,10 +316,11 @@
     display: flex; align-items: flex-end; justify-content: center;
     opacity: 0; pointer-events: none; transition: opacity 0.25s;
   }
+  [data-theme="light"] .overlay { background: rgba(15, 23, 42, 0.45); }
   .overlay.show { opacity: 1; pointer-events: auto; }
   .modal {
     width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
-    background: #11131e; border: 1px solid var(--line);
+    background: var(--modal-bg); border: 1px solid var(--line);
     border-radius: 28px 28px 0 0; padding: 10px 22px 26px;
     transform: translateY(100%); transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -202,26 +329,29 @@
     .overlay { align-items: center; padding: 20px; }
     .modal { border-radius: 28px; padding-top: 24px; }
   }
-  .modal-handle { width: 40px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); margin: 6px auto 20px; }
+  .modal-handle { width: 40px; height: 4px; border-radius: 999px; background: var(--line); margin: 6px auto 20px; }
   @media (min-width: 560px) { .modal-handle { display: none; } }
   .modal h3 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 20px; }
 
   .field { margin-bottom: 15px; }
   .field > label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
   .input {
-    width: 100%; background: var(--card2); border: 1px solid var(--line);
+    width: 100%; background: var(--input-bg); border: 1px solid var(--line);
     border-radius: 14px; padding: 14px 16px; color: var(--text);
     font-size: 15px; font-family: inherit; outline: none; transition: 0.2s;
   }
-  .input::placeholder { color: #565e78; }
+  .input::placeholder { color: var(--muted); opacity: 0.6; }
   .input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16); }
   input[type='number']::-webkit-outer-spin-button,
   input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input[type='number'] { -moz-appearance: textfield; }
 
+  .row { display: flex; gap: 10px; }
+  .row > .field { flex: 1; margin-bottom: 15px; }
+
   .money {
     display: flex; align-items: center; gap: 10px;
-    background: var(--card2); border: 1px solid var(--line);
+    background: var(--input-bg); border: 1px solid var(--line);
     border-radius: 14px; padding: 0 16px; transition: 0.2s;
   }
   .money:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16); }
@@ -231,28 +361,29 @@
     color: var(--text); font-size: 19px; font-weight: 800;
     padding: 15px 0; font-family: inherit;
   }
-  .money input::placeholder { color: #3d4459; }
+  .money input::placeholder { color: var(--muted); opacity: 0.45; }
 
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
   .chip {
-    background: var(--card2); border: 1px solid var(--line); color: #c3c9e0;
+    background: var(--input-bg); border: 1px solid var(--line); color: var(--text);
     padding: 9px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
-    cursor: pointer; font-family: inherit; transition: 0.15s;
+    cursor: pointer; font-family: inherit; transition: 0.15s; opacity: 0.85;
   }
-  .chip:hover { border-color: #6366f1; color: #fff; transform: translateY(-1px); }
+  .chip:hover { border-color: #6366f1; opacity: 1; transform: translateY(-1px); }
 
-  .seg { display: flex; gap: 6px; background: var(--card2); border-radius: 14px; padding: 5px; margin-bottom: 20px; }
+  .seg { display: flex; gap: 6px; background: var(--input-bg); border-radius: 14px; padding: 5px; margin-bottom: 20px; }
   .seg button {
     flex: 1; padding: 11px; border: none; background: none; color: var(--muted);
     font-weight: 800; font-size: 13px; border-radius: 10px; cursor: pointer;
     font-family: inherit; transition: 0.2s;
   }
-  .seg button.active { background: #212538; color: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
+  .seg button.active { background: var(--card); color: var(--text); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15); }
+  [data-theme="dark"] .seg button.active { background: #212538; color: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
 
   .emoji-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px; }
   .emoji-btn {
     aspect-ratio: 1; border-radius: 13px; border: 1px solid var(--line);
-    background: var(--card2); font-size: 19px; cursor: pointer;
+    background: var(--input-bg); font-size: 19px; cursor: pointer;
     display: grid; place-items: center; transition: 0.15s;
   }
   .emoji-btn:hover { border-color: rgba(255, 255, 255, 0.22); }
@@ -267,6 +398,53 @@
   }
   .btn-primary:hover { filter: brightness(1.1); }
   .btn-primary:active { transform: scale(0.98); }
+  .btn-danger {
+    width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(248, 113, 113, 0.1); color: #f87171; font-weight: 800; font-size: 14px;
+    cursor: pointer; font-family: inherit; transition: 0.15s;
+  }
+  .btn-danger:hover { background: rgba(248, 113, 113, 0.18); }
+
+  /* ---------- Detail modal ---------- */
+  .detail-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .detail-emoji {
+    width: 58px; height: 58px; flex: 0 0 58px; border-radius: 18px;
+    display: grid; place-items: center; font-size: 28px;
+    background: color-mix(in srgb, var(--c) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .detail-hero h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 3px; }
+  .detail-hero p { font-size: 12px; color: var(--muted); }
+  .detail-amount { font-size: 26px; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 4px; }
+  .detail-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .detail-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 6px; }
+  .detail-bar .bar-fill { height: 100%; }
+  .detail-pct { text-align: right; font-size: 12px; font-weight: 800; color: var(--c); margin-bottom: 20px; }
+
+  .detail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .detail-stat { background: var(--input-bg); border: 1px solid var(--line); border-radius: 13px; padding: 12px; }
+  .detail-stat span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .detail-stat strong { font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; }
+
+  .detail-actions { display: flex; gap: 8px; margin-bottom: 24px; }
+  .detail-actions button { flex: 1; padding: 13px; border-radius: 13px; font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; transition: 0.15s; border: 1px solid var(--line); background: var(--input-bg); color: var(--text); }
+  .detail-actions button.primary { background: var(--grad); color: #fff; border: none; }
+  .detail-actions button:hover { transform: translateY(-1px); }
+
+  .detail-history h4 { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ---------- Settings ---------- */
+  .setting-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; background: var(--input-bg); border: 1px solid var(--line);
+    border-radius: 14px; padding: 15px 16px; margin-bottom: 10px;
+    color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: 0.15s; text-align: left;
+  }
+  .setting-item:hover { border-color: rgba(139, 92, 246, 0.4); }
+  .setting-item .arrow { color: var(--muted); font-size: 16px; }
+  .setting-item.danger { color: #f87171; border-color: rgba(248, 113, 113, 0.25); }
+  .setting-item.danger:hover { background: rgba(248, 113, 113, 0.08); }
 
   /* ---------- Toast ---------- */
   .toast {
@@ -278,7 +456,19 @@
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     transition: opacity 0.3s, transform 0.3s; pointer-events: none;
   }
+  [data-theme="light"] .toast { background: #1e293b; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Confetti ---------- */
+  .confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute; top: -20px; width: 10px; height: 10px; border-radius: 2px;
+    animation: confettiFall var(--dur, 2.2s) cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0.2; }
+  }
 
   .hidden { display: none !important; }
 </style>
@@ -294,7 +484,10 @@
         <p>Wujudkan targetmu</p>
       </div>
     </div>
-    <div class="date" id="today"></div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Ganti tema">🌙</button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Pengaturan">⚙️</button>
+    </div>
   </header>
 
   <section class="hero">
@@ -308,11 +501,68 @@
     <div class="hero-bar"><div class="hero-bar-fill" id="heroBar"></div></div>
   </section>
 
+  <section class="stats-grid">
+    <div class="stat">
+      <div class="stat-icon">📅</div>
+      <div class="stat-value" id="statMonthly">Rp 0</div>
+      <div class="stat-label">Bulan ini</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-value" id="statStreak">0 hari</div>
+      <div class="stat-label">Streak nabung</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-value" id="statActive">0</div>
+      <div class="stat-label">Target aktif</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value" id="statDone">0</div>
+      <div class="stat-label">Tercapai</div>
+    </div>
+  </section>
+
+  <section class="chart-card">
+    <div class="chart-head">
+      <h3>Nabung 7 Hari Terakhir</h3>
+      <span id="chartTotal">—</span>
+    </div>
+    <div class="chart-bars" id="chartBars"></div>
+  </section>
+
   <section>
     <div class="section-head">
       <h2>Target Tabungan</h2>
       <button class="text-btn" id="addGoalBtn">+ Tambah</button>
     </div>
+
+    <div class="toolbar" id="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Cari target..." />
+      </div>
+      <div class="select-wrap">
+        <select id="sortSelect">
+          <option value="default">Default</option>
+          <option value="progress-desc">Progres ↓</option>
+          <option value="progress-asc">Progres ↑</option>
+          <option value="target-desc">Target ↓</option>
+          <option value="target-asc">Target ↑</option>
+          <option value="deadline">Deadline</option>
+          <option value="name">Nama A-Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" data-filter="all">Semua</button>
+      <button class="filter-tab" data-filter="active">Aktif</button>
+      <button class="filter-tab" data-filter="done">Tercapai</button>
+      <button class="filter-tab" data-filter="pinned">Favorit</button>
+    </div>
+
     <div class="goals" id="goals"></div>
     <div class="empty hidden" id="empty">
       <div class="empty-icon">🎯</div>
@@ -333,11 +583,11 @@
 
 <button class="fab" id="fab" aria-label="Tambah target">+</button>
 
-<!-- ===== Modal: Target Baru ===== -->
+<!-- Modal: Target Baru / Edit -->
 <div class="overlay" id="goalOverlay">
   <div class="modal">
     <div class="modal-handle"></div>
-    <h3>Target Baru</h3>
+    <h3 id="goalModalTitle">Target Baru</h3>
     <div class="field">
       <label>Nama Target</label>
       <input class="input" id="goalName" type="text" placeholder="Misal: Liburan ke Bali" maxlength="30" />
@@ -349,6 +599,20 @@
         <input id="goalTarget" type="number" inputmode="numeric" placeholder="0" />
       </div>
     </div>
+    <div class="row">
+      <div class="field">
+        <label>Kategori</label>
+        <div class="select-wrap" style="flex:auto">
+          <select id="goalCategory">
+            <option value="">Tanpa</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Deadline</label>
+        <input class="input" id="goalDeadline" type="date" style="padding:11px 12px; font-size:13.5px" />
+      </div>
+    </div>
     <div class="field">
       <label>Pilih Ikon</label>
       <div class="emoji-grid" id="emojiGrid"></div>
@@ -357,7 +621,7 @@
   </div>
 </div>
 
-<!-- ===== Modal: Nabung / Tarik ===== -->
+<!-- Modal: Nabung / Tarik -->
 <div class="overlay" id="depositOverlay">
   <div class="modal">
     <div class="modal-handle"></div>
@@ -384,43 +648,129 @@
   </div>
 </div>
 
+<!-- Modal: Detail Target -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- Modal: Pengaturan -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Pengaturan</h3>
+    <button class="setting-item" id="exportBtn">
+      <span>📤 Export Data (JSON)</span>
+      <span class="arrow">›</span>
+    </button>
+    <button class="setting-item" id="importBtn">
+      <span>📥 Import Data</span>
+      <span class="arrow">›</span>
+    </button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden />
+    <button class="setting-item danger" id="resetBtn">
+      <span>🗑️ Reset Semua Data</span>
+      <span class="arrow">›</span>
+    </button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
   'use strict';
 
-  /* ==================== Konstanta & State ==================== */
-  const KEY = 'nabungin.v1';
+  /* ==================== Konstanta ==================== */
+  const KEY = 'nabungin.v2';
+  const OLD_KEY = 'nabungin.v1';
   const COLORS = ['#6366f1', '#a855f7', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#f43f5e'];
   const EMOJIS = ['🏖️', '✈️', '🚗', '🏠', '💻', '📱', '🎓', '💍', '🎮', '🎁', '🐱', '🏍️', '📷', '🎸'];
+  const CATEGORIES = [
+    { id: 'liburan', name: 'Liburan', emoji: '✈️' },
+    { id: 'gadget', name: 'Gadget', emoji: '💻' },
+    { id: 'pendidikan', name: 'Pendidikan', emoji: '🎓' },
+    { id: 'rumah', name: 'Rumah', emoji: '🏠' },
+    { id: 'kendaraan', name: 'Kendaraan', emoji: '🚗' },
+    { id: 'hadiah', name: 'Hadiah', emoji: '🎁' },
+    { id: 'pernikahan', name: 'Pernikahan', emoji: '💍' },
+    { id: 'darurat', name: 'Dana Darurat', emoji: '🛟' },
+    { id: 'hiburan', name: 'Hiburan', emoji: '🎮' },
+    { id: 'lainnya', name: 'Lainnya', emoji: '📦' },
+  ];
+  const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
+  /* ==================== State ==================== */
   let state = loadState();
+  let uiState = { search: '', filter: 'all', sort: 'default' };
   let selectedEmoji = EMOJIS[0];
+  let editingGoalId = null;
   let depositGoalId = null;
   let depositMode = 'add';
+  let detailGoalId = null;
   let lastTotal = 0;
   let rafId = null;
 
-  /* ==================== Utilitas ==================== */
+  /* ==================== Persistence ==================== */
   function loadState() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(KEY));
-      if (raw && Array.isArray(raw.goals)) {
-        return { goals: raw.goals, history: Array.isArray(raw.history) ? raw.history : [] };
-      }
-    } catch (e) { /* ignore */ }
-    return { goals: [], history: [] };
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (!raw) {
+      try { raw = JSON.parse(localStorage.getItem(OLD_KEY)); } catch (e) {}
+    }
+    if (raw && Array.isArray(raw.goals)) {
+      return {
+        goals: raw.goals.map(normalizeGoal),
+        history: Array.isArray(raw.history) ? raw.history : [],
+        settings: raw.settings || { theme: 'dark' },
+      };
+    }
+    return { goals: [], history: [], settings: { theme: 'dark' } };
+  }
+  function normalizeGoal(g) {
+    return {
+      id: g.id || uid(),
+      name: g.name || 'Target',
+      target: g.target || 0,
+      saved: g.saved || 0,
+      emoji: g.emoji || '💰',
+      color: g.color || COLORS[0],
+      deadline: g.deadline || null,
+      category: g.category || null,
+      pinned: !!g.pinned,
+      createdAt: g.createdAt || Date.now(),
+    };
   }
   function saveState() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
+
+  /* ==================== Utils ==================== */
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const fmt = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
   const $ = (id) => document.getElementById(id);
+  const fmtShort = (n) => {
+    if (n === 0) return '0';
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'jt';
+    if (n >= 1e3) return Math.round(n / 1e3) + 'rb';
+    return n.toString();
+  };
+  const formatDate = (ts) => new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
-  function formatDate(ts) {
-    return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function tsToDateInput(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function dateInputToTs(str) {
+    if (!str) return null;
+    const d = new Date(str + 'T23:59:59');
+    return isNaN(d.getTime()) ? null : d.getTime();
   }
 
   let toastTimer = null;
@@ -432,9 +782,81 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
+  function confetti() {
+    const colors = ['#6366f1', '#a855f7', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#f43f5e'];
+    const container = document.createElement('div');
+    container.className = 'confetti-container';
+    document.body.appendChild(container);
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.setProperty('--dur', (1.8 + Math.random() * 1.2) + 's');
+      p.style.width = (6 + Math.random() * 8) + 'px';
+      p.style.height = (6 + Math.random() * 8) + 'px';
+      p.style.animationDelay = Math.random() * 0.4 + 's';
+      container.appendChild(p);
+    }
+    setTimeout(() => container.remove(), 3500);
+  }
+
+  /* ==================== Theme ==================== */
+  function applyTheme() {
+    const theme = state.settings.theme || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    $('themeToggle').textContent = theme === 'dark' ? '🌙' : '☀️';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080d' : '#f4f6fc');
+  }
+  function toggleTheme() {
+    state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    applyTheme();
+  }
+
+  /* ==================== Analytics ==================== */
+  function calcStreak() {
+    const addDates = new Set(
+      state.history.filter(h => h.type === 'add').map(h => new Date(h.date).toDateString())
+    );
+    if (addDates.size === 0) return 0;
+    let streak = 0;
+    let d = new Date();
+    if (!addDates.has(d.toDateString())) d.setDate(d.getDate() - 1);
+    while (addDates.has(d.toDateString())) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function calcMonthly() {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
+    return state.history
+      .filter(h => h.type === 'add' && h.date >= start && h.date < end)
+      .reduce((s, h) => s + h.amount, 0);
+  }
+
+  function calcDaily(goal) {
+    if (!goal.deadline) return null;
+    if (goal.saved >= goal.target) return null;
+    const now = Date.now();
+    if (goal.deadline < now) {
+      return { daysLeft: 0, daily: goal.target - goal.saved, overdue: true };
+    }
+    const daysLeft = Math.max(1, Math.ceil((goal.deadline - now) / 86400000));
+    const remaining = goal.target - goal.saved;
+    return { daysLeft, daily: Math.ceil(remaining / daysLeft), overdue: false };
+  }
+
   /* ==================== Render ==================== */
   function render() {
     renderHero();
+    renderStats();
+    renderChart();
     renderGoals();
     renderHistory();
   }
@@ -465,33 +887,143 @@
     $('heroBar').style.width = pct + '%';
   }
 
+  function renderStats() {
+    $('statMonthly').textContent = fmt(calcMonthly());
+    $('statStreak').textContent = calcStreak() + ' hari';
+    const active = state.goals.filter(g => g.saved < g.target).length;
+    const done = state.goals.filter(g => g.saved >= g.target).length;
+    $('statActive').textContent = active;
+    $('statDone').textContent = done;
+  }
+
+  function renderChart() {
+    const days = [];
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today); d.setDate(d.getDate() - i);
+      days.push(d);
+    }
+    const values = days.map(d => {
+      const start = d.getTime();
+      const end = start + 86400000;
+      return state.history
+        .filter(h => h.type === 'add' && h.date >= start && h.date < end)
+        .reduce((s, h) => s + h.amount, 0);
+    });
+    const max = Math.max(...values, 1);
+    const total = values.reduce((s, v) => s + v, 0);
+    $('chartTotal').textContent = total > 0 ? fmt(total) : 'Belum ada';
+
+    $('chartBars').innerHTML = days.map((d, i) => {
+      const v = values[i];
+      const pct = v > 0 ? Math.max((v / max) * 100, 10) : 4;
+      const isToday = d.getTime() === today.getTime();
+      const dayIdx = d.getDay();
+      return `
+        <div class="chart-bar-wrap">
+          <div class="chart-bar-track">
+            <div class="chart-bar ${v === 0 ? 'empty' : ''}" style="height:${pct}%" title="${fmt(v)}"></div>
+          </div>
+          <div class="chart-label ${isToday ? 'today' : ''}">${isToday ? 'Hari ini' : DAY_SHORT[dayIdx]}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function getFilteredGoals() {
+    let goals = [...state.goals];
+    const q = uiState.search.toLowerCase().trim();
+    if (q) goals = goals.filter(g => g.name.toLowerCase().includes(q));
+
+    if (uiState.filter === 'active') goals = goals.filter(g => g.saved < g.target);
+    else if (uiState.filter === 'done') goals = goals.filter(g => g.saved >= g.target);
+    else if (uiState.filter === 'pinned') goals = goals.filter(g => g.pinned);
+
+    const sort = uiState.sort;
+    if (sort === 'progress-desc') goals.sort((a, b) => (b.saved / b.target) - (a.saved / a.target));
+    else if (sort === 'progress-asc') goals.sort((a, b) => (a.saved / a.target) - (b.saved / b.target));
+    else if (sort === 'target-desc') goals.sort((a, b) => b.target - a.target);
+    else if (sort === 'target-asc') goals.sort((a, b) => a.target - b.target);
+    else if (sort === 'deadline') goals.sort((a, b) => (a.deadline || Infinity) - (b.deadline || Infinity));
+    else if (sort === 'name') goals.sort((a, b) => a.name.localeCompare(b.name));
+
+    // Pinned selalu di atas (stable sort)
+    goals.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    return goals;
+  }
+
   function renderGoals() {
     const box = $('goals');
     const empty = $('empty');
+    const filtered = getFilteredGoals();
 
     if (state.goals.length === 0) {
       box.innerHTML = '';
+      $('toolbar').classList.add('hidden');
+      $('filterTabs').classList.add('hidden');
+      empty.className = 'empty';
+      empty.innerHTML = `
+        <div class="empty-icon">🎯</div>
+        <h3>Belum ada target</h3>
+        <p>Yuk buat target tabungan pertamamu!</p>
+        <button class="btn-primary" id="emptyAdd">Buat Target</button>`;
+      empty.classList.remove('hidden');
+      empty.querySelector('#emptyAdd').addEventListener('click', openGoalModal);
+      return;
+    }
+
+    $('toolbar').classList.remove('hidden');
+    $('filterTabs').classList.remove('hidden');
+
+    if (filtered.length === 0) {
+      box.innerHTML = '';
+      empty.className = 'empty filtered';
+      empty.innerHTML = `
+        <div class="empty-icon">🔍</div>
+        <h3>Tidak ada yang cocok</h3>
+        <p>Coba ubah kata kunci atau filter</p>`;
       empty.classList.remove('hidden');
       return;
     }
     empty.classList.add('hidden');
 
-    box.innerHTML = state.goals.map((g, i) => {
+    box.innerHTML = filtered.map((g, i) => {
       const pct = Math.min(100, (g.saved / g.target) * 100);
       const done = g.saved >= g.target;
+      const badges = [];
+
+      if (done) {
+        badges.push('<span class="badge success">🎉 Tercapai</span>');
+      } else {
+        const d = calcDaily(g);
+        if (d) {
+          if (d.overdue) badges.push('<span class="badge danger">⚠️ Lewat deadline</span>');
+          else if (d.daysLeft === 1) badges.push('<span class="badge warn">⏰ Besok deadline</span>');
+          else badges.push(`<span class="badge warn">⏱️ ${d.daysLeft} hari lagi</span>`);
+          if (!d.overdue && d.daysLeft > 1) badges.push(`<span class="badge">📅 ${fmtShort(d.daily)}/hari</span>`);
+        }
+      }
+      if (g.category) {
+        const cat = CATEGORIES.find(c => c.id === g.category);
+        if (cat) badges.push(`<span class="badge">${cat.emoji} ${cat.name}</span>`);
+      }
+
       return `
-        <article class="goal" style="--c:${g.color}; animation-delay:${i * 45}ms">
+        <article class="goal ${g.pinned ? 'pinned' : ''}" data-id="${g.id}" style="--c:${g.color}; animation-delay:${i * 45}ms">
           <div class="goal-top">
             <div class="goal-emoji">${g.emoji}</div>
             <div class="goal-text">
               <h3>${escapeHtml(g.name)}</h3>
               <p><strong>${fmt(g.saved)}</strong> / ${fmt(g.target)}</p>
             </div>
-            <button class="del" data-action="delete" data-id="${g.id}" aria-label="Hapus">✕</button>
+            <div class="goal-actions-top">
+              <button class="mini-btn pin ${g.pinned ? 'active' : ''}" data-action="pin" data-id="${g.id}" aria-label="Pin">${g.pinned ? '★' : '☆'}</button>
+              <button class="mini-btn del" data-action="delete" data-id="${g.id}" aria-label="Hapus">✕</button>
+            </div>
           </div>
           <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="goal-meta">${badges.join('')}</div>
           <div class="goal-bottom">
-            <span class="pct">${done ? '🎉 Tercapai!' : Math.round(pct) + '%'}</span>
+            <span class="pct">${Math.round(pct)}%</span>
             <div class="goal-actions">
               <button class="btn-ghost" data-action="withdraw" data-id="${g.id}">Tarik</button>
               <button class="btn-chip" data-action="deposit" data-id="${g.id}">+ Nabung</button>
@@ -506,14 +1038,11 @@
     const box = $('history');
     const items = state.history.slice(0, 25);
 
-    if (items.length === 0) {
-      section.classList.add('hidden');
-      return;
-    }
+    if (items.length === 0) { section.classList.add('hidden'); return; }
     section.classList.remove('hidden');
 
     box.innerHTML = items.map((h, i) => {
-      const goal = state.goals.find((g) => g.id === h.goalId);
+      const goal = state.goals.find(g => g.id === h.goalId);
       const emoji = goal ? goal.emoji : '💸';
       const isAdd = h.type === 'add';
       return `
@@ -528,12 +1057,6 @@
     }).join('');
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-
   /* ==================== Modal Helpers ==================== */
   function openOverlay(el) {
     el.classList.add('show');
@@ -543,12 +1066,37 @@
     el.classList.remove('show');
     document.body.style.overflow = '';
   }
+  function closeAllOverlays() {
+    document.querySelectorAll('.overlay.show').forEach(closeOverlay);
+  }
 
-  /* ==================== Aksi: Target ==================== */
-  function openGoalModal() {
-    $('goalName').value = '';
-    $('goalTarget').value = '';
-    selectedEmoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  /* ==================== Goal Modal ==================== */
+  function buildCategoryOptions() {
+    const sel = $('goalCategory');
+    sel.innerHTML = '<option value="">Tanpa Kategori</option>' +
+      CATEGORIES.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+  }
+
+  function openGoalModal(editId = null) {
+    editingGoalId = editId;
+    $('goalModalTitle').textContent = editId ? 'Edit Target' : 'Target Baru';
+    $('saveGoal').textContent = editId ? 'Simpan Perubahan' : 'Simpan Target';
+
+    if (editId) {
+      const g = state.goals.find(x => x.id === editId);
+      if (!g) return;
+      $('goalName').value = g.name;
+      $('goalTarget').value = g.target;
+      $('goalCategory').value = g.category || '';
+      $('goalDeadline').value = tsToDateInput(g.deadline);
+      selectedEmoji = g.emoji;
+    } else {
+      $('goalName').value = '';
+      $('goalTarget').value = '';
+      $('goalCategory').value = '';
+      $('goalDeadline').value = '';
+      selectedEmoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    }
     renderEmojiGrid();
     openOverlay($('goalOverlay'));
     setTimeout(() => $('goalName').focus(), 320);
@@ -556,42 +1104,71 @@
 
   function renderEmojiGrid() {
     $('emojiGrid').innerHTML = EMOJIS.map(
-      (e) => `<button class="emoji-btn ${e === selectedEmoji ? 'active' : ''}" data-emoji="${e}">${e}</button>`
+      e => `<button class="emoji-btn ${e === selectedEmoji ? 'active' : ''}" data-emoji="${e}">${e}</button>`
     ).join('');
   }
 
   function saveGoal() {
     const name = $('goalName').value.trim();
     const target = parseInt($('goalTarget').value, 10);
+    const category = $('goalCategory').value || null;
+    const deadline = dateInputToTs($('goalDeadline').value);
 
     if (!name) { toast('⚠️ Nama target belum diisi'); return; }
     if (!target || target <= 0) { toast('⚠️ Target dana harus lebih dari 0'); return; }
 
-    const color = COLORS[state.goals.length % COLORS.length];
-    state.goals.push({ id: uid(), name, target, saved: 0, emoji: selectedEmoji, color });
-    saveState();
-    render();
-    closeOverlay($('goalOverlay'));
-    toast('✅ Target berhasil dibuat!');
+    if (editingGoalId) {
+      const g = state.goals.find(x => x.id === editingGoalId);
+      if (!g) return;
+      g.name = name;
+      g.target = target;
+      g.category = category;
+      g.deadline = deadline;
+      g.emoji = selectedEmoji;
+      saveState();
+      render();
+      closeOverlay($('goalOverlay'));
+      if (detailGoalId === editingGoalId) renderDetail(editingGoalId);
+      toast('✅ Target diperbarui');
+    } else {
+      const color = COLORS[state.goals.length % COLORS.length];
+      state.goals.push({
+        id: uid(), name, target, saved: 0, emoji: selectedEmoji, color,
+        deadline, category, pinned: false, createdAt: Date.now(),
+      });
+      saveState();
+      render();
+      closeOverlay($('goalOverlay'));
+      toast('✅ Target berhasil dibuat!');
+    }
+    editingGoalId = null;
   }
 
   function deleteGoal(id) {
-    const goal = state.goals.find((g) => g.id === id);
-    if (!goal) return;
-    if (!confirm(`Hapus target "${goal.name}"?`)) return;
-
-    state.goals = state.goals.filter((g) => g.id !== id);
-    state.history = state.history.filter((h) => h.goalId !== id);
+    const g = state.goals.find(x => x.id === id);
+    if (!g) return;
+    if (!confirm(`Hapus target "${g.name}"?`)) return;
+    state.goals = state.goals.filter(x => x.id !== id);
+    state.history = state.history.filter(h => h.goalId !== id);
+    if (detailGoalId === id) { closeOverlay($('detailOverlay')); detailGoalId = null; }
     saveState();
     render();
     toast('🗑️ Target dihapus');
   }
 
-  /* ==================== Aksi: Nabung / Tarik ==================== */
-  function openDepositModal(id, mode) {
-    const goal = state.goals.find((g) => g.id === id);
-    if (!goal) return;
+  function togglePin(id) {
+    const g = state.goals.find(x => x.id === id);
+    if (!g) return;
+    g.pinned = !g.pinned;
+    saveState();
+    renderGoals();
+    toast(g.pinned ? '⭐ Ditambahkan ke favorit' : 'Favorit dihapus');
+  }
 
+  /* ==================== Deposit Modal ==================== */
+  function openDepositModal(id, mode) {
+    const g = state.goals.find(x => x.id === id);
+    if (!g) return;
     depositGoalId = id;
     depositMode = mode || 'add';
     $('amountInput').value = '';
@@ -601,40 +1178,40 @@
   }
 
   function syncDepositUI() {
-    const goal = state.goals.find((g) => g.id === depositGoalId);
-    if (!goal) return;
+    const g = state.goals.find(x => x.id === depositGoalId);
+    if (!g) return;
     const isAdd = depositMode === 'add';
-
-    $('depositTitle').textContent = (isAdd ? 'Nabung ke ' : 'Tarik dari ') + goal.name;
+    $('depositTitle').textContent = (isAdd ? 'Nabung ke ' : 'Tarik dari ') + g.name;
     $('submitDeposit').textContent = isAdd ? 'Nabung Sekarang' : 'Tarik Dana';
-
-    document.querySelectorAll('.seg button').forEach((b) => {
+    document.querySelectorAll('.seg button').forEach(b => {
       b.classList.toggle('active', b.dataset.mode === depositMode);
     });
   }
 
   function submitDeposit() {
-    const goal = state.goals.find((g) => g.id === depositGoalId);
-    if (!goal) return;
-
+    const g = state.goals.find(x => x.id === depositGoalId);
+    if (!g) return;
     const amount = parseInt($('amountInput').value, 10);
     if (!amount || amount <= 0) { toast('⚠️ Masukkan jumlah yang valid'); return; }
 
     if (depositMode === 'add') {
-      const wasDone = goal.saved >= goal.target;
-      goal.saved += amount;
-      state.history.unshift({ id: uid(), goalId: goal.id, name: goal.name, amount, type: 'add', date: Date.now() });
-      const nowDone = goal.saved >= goal.target;
-
+      const wasDone = g.saved >= g.target;
+      g.saved += amount;
+      state.history.unshift({ id: uid(), goalId: g.id, name: g.name, amount, type: 'add', date: Date.now() });
+      const nowDone = g.saved >= g.target;
       saveState();
       render();
       closeOverlay($('depositOverlay'));
-      toast(nowDone && !wasDone ? `🎉 Selamat! Target "${goal.name}" tercapai!` : `💰 ${fmt(amount)} berhasil ditabung`);
+      if (nowDone && !wasDone) {
+        confetti();
+        toast(`🎉 Selamat! Target "${g.name}" tercapai!`);
+      } else {
+        toast(`💰 ${fmt(amount)} berhasil ditabung`);
+      }
     } else {
-      if (amount > goal.saved) { toast('⚠️ Saldo target tidak mencukupi'); return; }
-      goal.saved -= amount;
-      state.history.unshift({ id: uid(), goalId: goal.id, name: goal.name, amount, type: 'withdraw', date: Date.now() });
-
+      if (amount > g.saved) { toast('⚠️ Saldo target tidak mencukupi'); return; }
+      g.saved -= amount;
+      state.history.unshift({ id: uid(), goalId: g.id, name: g.name, amount, type: 'withdraw', date: Date.now() });
       saveState();
       render();
       closeOverlay($('depositOverlay'));
@@ -642,81 +1219,241 @@
     }
   }
 
-  /* ==================== Event Listeners ==================== */
-  $('today').textContent = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  /* ==================== Detail Modal ==================== */
+  function openDetail(id) {
+    detailGoalId = id;
+    renderDetail(id);
+    openOverlay($('detailOverlay'));
+  }
 
-  $('fab').addEventListener('click', openGoalModal);
-  $('addGoalBtn').addEventListener('click', openGoalModal);
-  $('emptyAdd').addEventListener('click', openGoalModal);
-  $('saveGoal').addEventListener('click', saveGoal);
+  function renderDetail(id) {
+    const g = state.goals.find(x => x.id === id);
+    if (!g) { closeOverlay($('detailOverlay')); return; }
+    const pct = Math.min(100, (g.saved / g.target) * 100);
+    const remaining = Math.max(0, g.target - g.saved);
+    const cat = CATEGORIES.find(c => c.id === g.category);
+    const d = calcDaily(g);
+    const goalHistory = state.history.filter(h => h.goalId === id).slice(0, 5);
 
-  // Emoji picker (delegation)
-  $('emojiGrid').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-emoji]');
-    if (!btn) return;
-    selectedEmoji = btn.dataset.emoji;
-    renderEmojiGrid();
-  });
+    const stats = [
+      { label: 'Terkumpul', value: fmt(g.saved) },
+      { label: 'Sisa', value: fmt(remaining) },
+      { label: 'Deadline', value: g.deadline ? formatDate(g.deadline) : '—' },
+      { label: 'Per hari', value: d && !d.overdue ? fmt(d.daily) : '—' },
+    ];
 
-  // Aksi kartu target (delegation)
-  $('goals').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-action]');
-    if (!btn) return;
-    const { action, id } = btn.dataset;
-    if (action === 'delete') deleteGoal(id);
-    else if (action === 'deposit') openDepositModal(id, 'add');
-    else if (action === 'withdraw') openDepositModal(id, 'withdraw');
-  });
+    $('detailContent').innerHTML = `
+      <div class="detail-hero" style="--c:${g.color}">
+        <div class="detail-emoji">${g.emoji}</div>
+        <div>
+          <h3>${escapeHtml(g.name)}</h3>
+          <p>${cat ? cat.emoji + ' ' + cat.name : 'Tanpa kategori'}</p>
+        </div>
+      </div>
+      <div class="detail-amount">${fmt(g.saved)}</div>
+      <div class="detail-sub">dari target ${fmt(g.target)}</div>
+      <div class="detail-bar" style="--c:${g.color}"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="detail-pct" style="--c:${g.color}">${Math.round(pct)}%</div>
+      <div class="detail-stats">
+        ${stats.map(s => `<div class="detail-stat"><span>${s.label}</span><strong>${s.value}</strong></div>`).join('')}
+      </div>
+      ${d && !d.overdue && d.daysLeft > 0 ? `<div class="badge warn" style="margin-bottom:20px">⏱️ Butuh ${fmt(d.daily)}/hari selama ${d.daysLeft} hari</div>` : ''}
+      <div class="detail-actions">
+        <button data-detail-action="withdraw">Tarik</button>
+        <button class="primary" data-detail-action="deposit">+ Nabung</button>
+      </div>
+      <div class="detail-actions" style="margin-bottom:24px">
+        <button data-detail-action="edit">✏️ Edit</button>
+        <button data-detail-action="delete" style="color:#f87171">🗑️ Hapus</button>
+      </div>
+      ${goalHistory.length > 0 ? `
+        <div class="detail-history">
+          <h4>Transaksi Terakhir</h4>
+          <div class="history">
+            ${goalHistory.map(h => `
+              <div class="hitem">
+                <div class="hemoji">${h.type === 'add' ? '💰' : '📤'}</div>
+                <div class="hinfo"><h4>${h.type === 'add' ? 'Nabung' : 'Tarik'}</h4><p>${formatDate(h.date)}</p></div>
+                <div class="hamt ${h.type === 'add' ? 'add' : 'sub'}">${h.type === 'add' ? '+' : '−'} ${fmt(h.amount)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>` : ''}
+    `;
+  }
 
-  // Segmented control
-  document.querySelectorAll('.seg button').forEach((b) => {
-    b.addEventListener('click', () => {
-      depositMode = b.dataset.mode;
-      syncDepositUI();
-    });
-  });
+  /* ==================== Settings ==================== */
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nabungin-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('📤 Data berhasil diexport');
+  }
 
-  // Quick chips
-  $('quickChips').addEventListener('click', (e) => {
-    const chip = e.target.closest('[data-amt]');
-    if (!chip) return;
-    const input = $('amountInput');
-    input.value = (parseInt(input.value, 10) || 0) + parseInt(chip.dataset.amt, 10);
-  });
+  function importData(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data || !Array.isArray(data.goals)) throw new Error('Format tidak valid');
+        if (!confirm('Timpa semua data saat ini dengan data dari file?')) return;
+        state = {
+          goals: data.goals.map(normalizeGoal),
+          history: Array.isArray(data.history) ? data.history : [],
+          settings: data.settings || { theme: 'dark' },
+        };
+        saveState();
+        applyTheme();
+        render();
+        closeOverlay($('settingsOverlay'));
+        toast('📥 Data berhasil diimport');
+      } catch (err) {
+        toast('⚠️ File tidak valid');
+      }
+    };
+    reader.readAsText(file);
+  }
 
-  $('submitDeposit').addEventListener('click', submitDeposit);
-
-  // Enter di input jumlah
-  $('amountInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') submitDeposit();
-  });
-  $('goalTarget').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') saveGoal();
-  });
-
-  // Hapus riwayat
-  $('clearHistory').addEventListener('click', () => {
-    if (!confirm('Hapus semua riwayat transaksi?')) return;
-    state.history = [];
+  function resetAll() {
+    if (!confirm('Hapus SEMUA data (target, riwayat, pengaturan)? Tindakan ini tidak bisa dibatalkan.')) return;
+    state = { goals: [], history: [], settings: { theme: 'dark' } };
     saveState();
+    applyTheme();
     render();
-    toast('🗑️ Riwayat dihapus');
-  });
+    closeOverlay($('settingsOverlay'));
+    toast('🗑️ Semua data dihapus');
+  }
 
-  // Tutup modal: klik backdrop atau tombol Escape
-  document.querySelectorAll('.overlay').forEach((ov) => {
-    ov.addEventListener('click', (e) => {
-      if (e.target === ov) closeOverlay(ov);
+  /* ==================== Event Listeners ==================== */
+  function bindEvents() {
+    // Topbar
+    $('themeToggle').addEventListener('click', toggleTheme);
+    $('settingsBtn').addEventListener('click', () => openOverlay($('settingsOverlay')));
+
+    // FAB & Tambah
+    $('fab').addEventListener('click', () => openGoalModal());
+    $('addGoalBtn').addEventListener('click', () => openGoalModal());
+
+    // Goal modal
+    $('saveGoal').addEventListener('click', saveGoal);
+    $('goalTarget').addEventListener('keydown', e => { if (e.key === 'Enter') saveGoal(); });
+    $('goalName').addEventListener('keydown', e => { if (e.key === 'Enter') $('goalTarget').focus(); });
+    $('emojiGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-emoji]');
+      if (!btn) return;
+      selectedEmoji = btn.dataset.emoji;
+      renderEmojiGrid();
     });
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.overlay.show').forEach(closeOverlay);
-    }
-  });
+
+    // Goals list (delegation)
+    $('goals').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (btn) {
+        const { action, id } = btn.dataset;
+        e.stopPropagation();
+        if (action === 'delete') deleteGoal(id);
+        else if (action === 'pin') togglePin(id);
+        else if (action === 'deposit') openDepositModal(id, 'add');
+        else if (action === 'withdraw') openDepositModal(id, 'withdraw');
+        return;
+      }
+      const card = e.target.closest('.goal');
+      if (card) openDetail(card.dataset.id);
+    });
+
+    // Search & sort & filter
+    $('searchInput').addEventListener('input', e => {
+      uiState.search = e.target.value;
+      renderGoals();
+    });
+    $('sortSelect').addEventListener('change', e => {
+      uiState.sort = e.target.value;
+      renderGoals();
+    });
+    $('filterTabs').addEventListener('click', e => {
+      const tab = e.target.closest('[data-filter]');
+      if (!tab) return;
+      uiState.filter = tab.dataset.filter;
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderGoals();
+    });
+
+    // Deposit modal
+    document.querySelectorAll('.seg button').forEach(b => {
+      b.addEventListener('click', () => {
+        depositMode = b.dataset.mode;
+        syncDepositUI();
+      });
+    });
+    $('quickChips').addEventListener('click', e => {
+      const chip = e.target.closest('[data-amt]');
+      if (!chip) return;
+      const input = $('amountInput');
+      input.value = (parseInt(input.value, 10) || 0) + parseInt(chip.dataset.amt, 10);
+    });
+    $('submitDeposit').addEventListener('click', submitDeposit);
+    $('amountInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitDeposit(); });
+
+    // Detail modal actions
+    $('detailContent').addEventListener('click', e => {
+      const btn = e.target.closest('[data-detail-action]');
+      if (!btn) return;
+      const action = btn.dataset.detailAction;
+      const id = detailGoalId;
+      if (!id) return;
+      if (action === 'deposit') { closeOverlay($('detailOverlay')); openDepositModal(id, 'add'); }
+      else if (action === 'withdraw') { closeOverlay($('detailOverlay')); openDepositModal(id, 'withdraw'); }
+      else if (action === 'edit') { closeOverlay($('detailOverlay')); openGoalModal(id); }
+      else if (action === 'delete') { closeOverlay($('detailOverlay')); deleteGoal(id); }
+    });
+
+    // History clear
+    $('clearHistory').addEventListener('click', () => {
+      if (!confirm('Hapus semua riwayat transaksi?')) return;
+      state.history = [];
+      saveState();
+      render();
+      toast('🗑️ Riwayat dihapus');
+    });
+
+    // Settings
+    $('exportBtn').addEventListener('click', exportData);
+    $('importBtn').addEventListener('click', () => $('importFile').click());
+    $('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) importData(file);
+      e.target.value = '';
+    });
+    $('resetBtn').addEventListener('click', resetAll);
+
+    // Close overlays on backdrop click
+    document.querySelectorAll('.overlay').forEach(ov => {
+      ov.addEventListener('click', e => {
+        if (e.target === ov) {
+          closeOverlay(ov);
+          if (ov.id === 'detailOverlay') detailGoalId = null;
+          if (ov.id === 'goalOverlay') editingGoalId = null;
+        }
+      });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeAllOverlays();
+        editingGoalId = null;
+        detailGoalId = null;
+      }
+    });
+  }
 
   /* ==================== Init ==================== */
+  buildCategoryOptions();
+  applyTheme();
   renderEmojiGrid();
+  bindEvents();
   render();
 })();
 </script>
