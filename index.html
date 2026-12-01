@@ -3,466 +3,693 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-<meta name="theme-color" content="#07080d" />
+<meta name="theme-color" content="#ece7dc" />
 <title>Nabungin — Aplikasi Tabungan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
-    --bg: #07080d;
-    --card: #10121c;
-    --card2: #161927;
-    --line: rgba(255, 255, 255, 0.07);
-    --text: #eef1fa;
-    --muted: #8b93ab;
-    --grad: linear-gradient(135deg, #6366f1, #a855f7 50%, #ec4899);
-    --input-bg: #161927;
-    --modal-bg: #11131e;
+    --bg: #ece7dc;
+    --paper: #f7f3ea;
+    --paper-2: #e4ddcd;
+    --ink: #171612;
+    --ink-2: #48453d;
+    --muted: #6e6960;
+    --line: #171612;
+    --line-soft: rgba(23, 22, 18, 0.16);
+    --accent: #e8422a;
+    --lime: #c9f04a;
+    --shadow: 3px 3px 0 var(--ink);
+    --shadow-sm: 2px 2px 0 var(--ink);
+    --shadow-lg: 5px 5px 0 var(--ink);
+    --radius: 6px;
+    --radius-lg: 10px;
   }
-  [data-theme="light"] {
-    --bg: #f4f6fc;
-    --card: #ffffff;
-    --card2: #f1f4fa;
-    --line: rgba(15, 23, 42, 0.09);
-    --text: #0f172a;
-    --muted: #64748b;
-    --input-bg: #f1f4fa;
-    --modal-bg: #ffffff;
+  [data-theme="dark"] {
+    --bg: #14130f;
+    --paper: #1c1b16;
+    --paper-2: #262419;
+    --ink: #ece7dc;
+    --ink-2: #b5afa1;
+    --muted: #8a857a;
+    --line: #ece7dc;
+    --line-soft: rgba(236, 231, 220, 0.16);
+    --accent: #ff5533;
+    --lime: #d4ff5e;
+    --shadow: 3px 3px 0 #474335;
+    --shadow-sm: 2px 2px 0 #474335;
+    --shadow-lg: 5px 5px 0 #474335;
   }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
     background: var(--bg);
-    color: var(--text);
+    color: var(--ink);
     min-height: 100vh;
     padding-bottom: 110px;
-    background-image:
-      radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
-      radial-gradient(700px 400px at 90% 8%, rgba(236, 72, 153, 0.13), transparent 60%);
-    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
     transition: background-color 0.3s, color 0.3s;
   }
-  [data-theme="light"] body {
-    background-image:
-      radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, 0.13), transparent 60%),
-      radial-gradient(700px 400px at 90% 8%, rgba(236, 72, 153, 0.08), transparent 60%);
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 1;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 22px 18px 0; }
+  .hero-value, .stat-value, .hinfo, .hamt, .detail-amount, .detail-pct,
+  .pct, .money input, .chart-head span, .hinfo p {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 0; position: relative; z-index: 2; }
 
   /* ---------- Topbar ---------- */
-  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 12px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 26px; gap: 12px; padding-bottom: 18px;
+    border-bottom: 2px solid var(--line);
+  }
   .brand { display: flex; align-items: center; gap: 12px; }
   .logo {
-    width: 46px; height: 46px; border-radius: 15px;
-    background: var(--grad);
-    display: grid; place-items: center; font-size: 22px;
-    box-shadow: 0 10px 26px -8px rgba(139, 92, 246, 0.8);
+    width: 40px; height: 40px; border-radius: 6px;
+    background: var(--accent); color: var(--paper);
+    display: grid; place-items: center;
+    border: 2px solid var(--ink); box-shadow: var(--shadow-sm);
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700; font-size: 22px; font-style: italic;
+    line-height: 1; padding-bottom: 2px;
   }
-  .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.4px; }
-  .brand p { font-size: 12px; color: var(--muted); margin-top: 1px; }
-  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .brand h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 23px; font-weight: 700; letter-spacing: -0.6px; line-height: 1;
+  }
+  .brand p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted); margin-top: 5px; font-weight: 700;
+  }
+  .topbar-actions { display: flex; gap: 8px; }
   .icon-btn {
-    width: 40px; height: 40px; border-radius: 13px;
-    background: var(--card); border: 1px solid var(--line); color: var(--text);
-    font-size: 17px; cursor: pointer; display: grid; place-items: center;
-    transition: 0.2s; font-family: inherit;
+    width: 38px; height: 38px; border-radius: 6px;
+    background: var(--paper); border: 2px solid var(--ink); color: var(--ink);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    display: grid; place-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: var(--shadow-sm);
   }
-  .icon-btn:hover { border-color: rgba(139, 92, 246, 0.5); transform: translateY(-1px); }
-  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 
   /* ---------- Hero ---------- */
   .hero {
-    position: relative; overflow: hidden;
-    background: linear-gradient(160deg, #1a1e30, #0d0f19);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 26px; padding: 24px 22px;
-    margin-bottom: 16px;
-    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.9);
-    color: #fff;
+    position: relative;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 28px 22px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-lg);
   }
   .hero::before {
-    content: ''; position: absolute; top: -140px; right: -80px;
-    width: 320px; height: 320px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(168, 85, 247, 0.35), transparent 65%);
-    filter: blur(20px); pointer-events: none;
+    content: attr(data-stamp);
+    position: absolute; top: -10px; left: 16px;
+    background: var(--ink); color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; font-weight: 800; letter-spacing: 1.2px;
+    padding: 3px 8px; border-radius: 3px;
   }
-  .hero-label { font-size: 13px; color: rgba(255,255,255,0.62); margin-bottom: 8px; font-weight: 500; }
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px; font-weight: 700;
+  }
   .hero-value {
-    font-size: clamp(30px, 8vw, 38px); font-weight: 800; letter-spacing: -1.4px;
-    background: linear-gradient(90deg, #ffffff, #c7d2fe);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    margin-bottom: 12px; line-height: 1.1;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(30px, 8.5vw, 48px);
+    font-weight: 600; letter-spacing: -2px; line-height: 1;
+    margin-bottom: 16px; color: var(--ink);
   }
-  .hero-meta { display: flex; align-items: center; gap: 9px; font-size: 12px; color: rgba(255,255,255,0.55); margin-bottom: 16px; flex-wrap: wrap; }
-  .dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.5); }
-  .hero-bar { height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+  .hero-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: var(--muted);
+    margin-bottom: 18px; flex-wrap: wrap; font-weight: 500;
+  }
+  .dot { color: var(--muted); font-size: 13px; line-height: 1; opacity: 0.7; }
+  .hero-bar {
+    height: 14px; border-radius: 2px;
+    background: var(--paper-2); border: 2px solid var(--ink);
+    overflow: hidden; padding: 1px;
+  }
   .hero-bar-fill {
-    height: 100%; border-radius: 999px; width: 0; background: var(--grad);
+    height: 100%; border-radius: 0; width: 0;
+    background: var(--accent);
     transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 0 18px rgba(168, 85, 247, 0.7);
   }
 
-  /* ---------- Stats Grid ---------- */
+  /* ---------- Stats ---------- */
   .stats-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 22px;
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 10px; margin-bottom: 24px;
   }
   @media (min-width: 560px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
   .stat {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px;
-    transition: 0.2s;
+    background: var(--paper); border: 2px solid var(--line);
+    border-radius: var(--radius); padding: 12px 14px;
   }
-  .stat:hover { border-color: rgba(255,255,255,0.15); }
-  .stat-icon { font-size: 16px; margin-bottom: 6px; }
-  .stat-value { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 2px; }
-  .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px; font-weight: 700;
+  }
+  .stat-value {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 18px; font-weight: 700; letter-spacing: -0.6px;
+    line-height: 1.1;
+  }
 
   /* ---------- Chart ---------- */
   .chart-card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-    padding: 18px 16px 14px; margin-bottom: 26px;
+    background: var(--paper); border: 2px solid var(--line);
+    border-radius: var(--radius-lg); padding: 18px 18px 14px;
+    margin-bottom: 28px; box-shadow: var(--shadow);
   }
-  .chart-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
-  .chart-head h3 { font-size: 13.5px; font-weight: 700; }
-  .chart-head span { font-size: 11px; color: var(--muted); }
+  .chart-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1.5px dashed var(--line-soft);
+  }
+  .chart-head h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 15px; font-weight: 700; letter-spacing: -0.4px;
+  }
+  .chart-head span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px;
+    color: var(--accent); text-transform: uppercase;
+  }
   .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 90px; }
-  .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; gap: 8px; }
-  .chart-bar-track {
-    flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center;
-    background: transparent;
+  .chart-bar-wrap {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; height: 100%; gap: 6px;
   }
+  .chart-bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
   .chart-bar {
-    width: 100%; max-width: 34px; border-radius: 6px;
-    background: var(--grad); transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-    min-height: 3px;
+    width: 100%; max-width: 28px; border-radius: 1px;
+    background: var(--accent); border: 2px solid var(--ink);
+    transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 8px; box-sizing: border-box;
   }
-  .chart-bar.empty { background: var(--line); }
-  .chart-label { font-size: 10px; color: var(--muted); font-weight: 600; }
-  .chart-label.today { color: #a5b4fc; font-weight: 800; }
+  .chart-bar.empty { background: var(--paper-2); border-color: var(--line-soft); }
+  .chart-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; color: var(--muted); font-weight: 700;
+    letter-spacing: 0.3px; text-transform: uppercase;
+  }
+  .chart-label.today { color: var(--accent); }
 
   /* ---------- Section ---------- */
-  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .section-head h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
-  .text-btn {
-    background: none; border: none; color: #a5b4fc; font-size: 13px; font-weight: 700;
-    cursor: pointer; font-family: inherit; padding: 7px 10px; border-radius: 9px; transition: 0.15s;
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding-bottom: 12px;
+    border-bottom: 2px solid var(--line); gap: 10px;
   }
-  .text-btn:hover { background: rgba(99, 102, 241, 0.14); }
+  .section-head h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-head h2::before {
+    content: attr(data-num);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.5px;
+    background: var(--accent); color: var(--paper);
+    padding: 3px 6px; border-radius: 2px; line-height: 1.2;
+  }
+  .text-btn {
+    background: var(--paper); border: 2px solid var(--ink); color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
+    text-transform: uppercase; padding: 6px 10px; border-radius: 4px;
+    cursor: pointer; transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: var(--shadow-sm);
+  }
+  .text-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .text-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 
   /* ---------- Toolbar ---------- */
-  .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
   .search-wrap {
-    flex: 1; position: relative; display: flex; align-items: center;
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 13px; padding: 0 14px; transition: 0.2s;
+    flex: 1; display: flex; align-items: center;
+    background: var(--paper); border: 2px solid var(--ink);
+    border-radius: var(--radius); padding: 0 12px;
+    box-shadow: var(--shadow-sm);
   }
-  .search-wrap:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14); }
-  .search-wrap svg { width: 16px; height: 16px; color: var(--muted); flex: 0 0 auto; }
+  .search-wrap svg { width: 14px; height: 14px; color: var(--ink); flex: 0 0 auto; }
   .search-wrap input {
-    flex: 1; background: none; border: none; outline: none; color: var(--text);
-    padding: 12px 8px; font-family: inherit; font-size: 13.5px; font-weight: 500;
+    flex: 1; background: none; border: none; outline: none; color: var(--ink);
+    padding: 10px 8px; font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
   }
   .search-wrap input::placeholder { color: var(--muted); }
-  .select-wrap { position: relative; flex: 0 0 130px; }
+  .select-wrap { position: relative; flex: 0 0 128px; }
   .select-wrap select {
     appearance: none; -webkit-appearance: none; width: 100%;
-    background: var(--card); border: 1px solid var(--line); color: var(--text);
-    border-radius: 13px; padding: 12px 32px 12px 13px; font-family: inherit;
-    font-size: 13px; font-weight: 600; cursor: pointer; outline: none; transition: 0.2s;
+    background: var(--paper); border: 2px solid var(--ink); color: var(--ink);
+    border-radius: var(--radius); padding: 10px 26px 10px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px;
+    cursor: pointer; outline: none; box-shadow: var(--shadow-sm);
+    text-transform: uppercase;
   }
-  .select-wrap select:hover { border-color: rgba(139, 92, 246, 0.4); }
   .select-wrap::after {
-    content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-    pointer-events: none; color: var(--muted); font-size: 11px;
+    content: '▾'; position: absolute; right: 10px; top: 50%;
+    transform: translateY(-50%); pointer-events: none;
+    color: var(--ink); font-size: 10px;
   }
+  .row .select-wrap { width: 100%; flex: none; }
 
-  /* ---------- Filter Tabs ---------- */
-  .filter-tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  /* ---------- Filter tabs ---------- */
+  .filter-tabs {
+    display: flex; gap: 6px; margin-bottom: 18px;
+    overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+  }
   .filter-tabs::-webkit-scrollbar { display: none; }
   .filter-tab {
-    background: var(--card); border: 1px solid var(--line); color: var(--muted);
-    padding: 9px 15px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
-    cursor: pointer; font-family: inherit; white-space: nowrap; transition: 0.15s;
+    background: var(--paper); border: 2px solid var(--ink); color: var(--ink);
+    padding: 7px 12px; border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.5px;
+    text-transform: uppercase; cursor: pointer;
+    white-space: nowrap; transition: all 0.12s; opacity: 0.65;
   }
-  .filter-tab:hover { color: var(--text); }
-  .filter-tab.active {
-    background: rgba(99, 102, 241, 0.16); color: #c7d2fe;
-    border-color: rgba(99, 102, 241, 0.45);
-  }
-  [data-theme="light"] .filter-tab.active { color: #4f46e5; }
+  .filter-tab:hover { opacity: 1; }
+  .filter-tab.active { background: var(--ink); color: var(--paper); opacity: 1; }
 
   /* ---------- Goals ---------- */
-  .goals { display: grid; gap: 13px; margin-bottom: 30px; }
+  .goals { display: grid; gap: 12px; margin-bottom: 30px; }
   @media (min-width: 640px) { .goals { grid-template-columns: 1fr 1fr; } }
   .goal {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 20px; padding: 16px;
-    transition: transform 0.2s, border-color 0.2s;
-    animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
-    cursor: pointer; position: relative;
+    background: var(--paper); border: 2px solid var(--ink);
+    border-radius: var(--radius-lg); padding: 16px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+    cursor: pointer; box-shadow: var(--shadow); position: relative;
   }
-  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-  .goal:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.16); }
-  .goal.pinned { border-color: rgba(250, 204, 21, 0.35); }
-  .goal.pinned::after {
-    content: ''; position: absolute; top: 10px; left: 10px; width: 4px; height: 4px;
-    border-radius: 50%; background: #facc15; box-shadow: 0 0 8px #facc15; opacity: 0;
-  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  .goal:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+  .goal.pinned { border-color: var(--accent); box-shadow: 3px 3px 0 var(--accent); }
+  .goal.pinned:hover { box-shadow: 5px 5px 0 var(--accent); }
   .goal-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .goal-emoji {
-    width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px;
-    display: grid; place-items: center; font-size: 21px;
-    background: color-mix(in srgb, var(--c) 16%, transparent);
-    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+    width: 42px; height: 42px; flex: 0 0 42px; border-radius: 4px;
+    display: grid; place-items: center; font-size: 20px;
+    background: color-mix(in srgb, var(--c, var(--accent)) 22%, var(--paper-2));
+    border: 2px solid var(--ink);
   }
   .goal-text { flex: 1; min-width: 0; }
   .goal-text h3 {
-    font-size: 14.5px; font-weight: 700; margin-bottom: 3px;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 15px; font-weight: 700; margin-bottom: 3px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: -0.3px;
   }
-  .goal-text p { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .goal-text p strong { color: var(--text); font-weight: 700; opacity: 0.95; }
+  .goal-text p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-weight: 500;
+  }
+  .goal-text p strong { color: var(--ink); font-weight: 800; }
   .goal-actions-top { display: flex; gap: 2px; flex: 0 0 auto; }
   .mini-btn {
-    background: none; border: none; color: var(--muted); font-size: 14px;
-    cursor: pointer; padding: 6px; border-radius: 8px; line-height: 1;
-    transition: 0.15s; width: 30px; height: 30px; display: grid; place-items: center;
+    background: transparent; border: 2px solid transparent; color: var(--muted);
+    font-size: 13px; cursor: pointer; padding: 0; border-radius: 3px;
+    line-height: 1; transition: 0.1s; width: 24px; height: 24px;
+    display: grid; place-items: center;
   }
-  .mini-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
-  .mini-btn.del:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
-  .mini-btn.pin.active { color: #facc15; }
+  .mini-btn:hover { color: var(--ink); border-color: var(--ink); background: var(--paper-2); }
+  .mini-btn.del:hover { color: var(--accent); border-color: var(--accent); background: transparent; }
+  .mini-btn.pin.active { color: var(--ink); background: var(--lime); border-color: var(--ink); }
 
-  .bar { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 10px; }
+  .bar {
+    height: 10px; border-radius: 2px;
+    background: var(--paper-2); border: 2px solid var(--ink);
+    overflow: hidden; margin-bottom: 10px; padding: 1px;
+  }
   .bar-fill {
-    height: 100%; border-radius: 999px; width: 0;
-    background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 55%, #ffffff));
+    height: 100%; border-radius: 0; width: 0;
+    background: var(--c, var(--accent));
     transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   }
-
   .goal-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
   .badge {
-    font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 7px;
-    background: var(--card2); color: var(--muted); border: 1px solid var(--line);
-    white-space: nowrap; letter-spacing: 0.1px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; font-weight: 800; padding: 3px 6px;
+    border-radius: 2px; background: transparent; color: var(--muted);
+    border: 1.5px solid var(--line-soft); white-space: nowrap;
+    letter-spacing: 0.3px; text-transform: uppercase;
   }
-  .badge.warn { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.28); }
-  .badge.danger { background: rgba(248, 113, 113, 0.12); color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
-  .badge.success { background: rgba(74, 222, 128, 0.12); color: #4ade80; border-color: rgba(74, 222, 128, 0.3); }
+  .badge.warn { color: var(--accent); border-color: var(--accent); }
+  .badge.danger { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  .badge.success { background: var(--lime); color: var(--ink); border-color: var(--ink); }
 
   .goal-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .pct { font-size: 11.5px; font-weight: 800; color: var(--c); letter-spacing: 0.2px; }
-  .goal-actions { display: flex; gap: 6px; }
+  .pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 800;
+    color: var(--c, var(--accent)); letter-spacing: 0.5px;
+  }
+  .goal-actions { display: flex; gap: 5px; }
   .btn-ghost, .btn-chip {
-    font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
-    border-radius: 10px; padding: 8px 11px; transition: 0.15s; border: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px;
+    text-transform: uppercase; cursor: pointer; border-radius: 3px;
+    padding: 6px 9px; transition: 0.1s;
+    border: 2px solid var(--ink); box-shadow: 1.5px 1.5px 0 var(--ink);
   }
-  .btn-ghost { background: transparent; color: var(--muted); }
-  .btn-ghost:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
-  .btn-chip {
-    background: color-mix(in srgb, var(--c) 18%, transparent);
-    border-color: color-mix(in srgb, var(--c) 40%, transparent);
-    color: color-mix(in srgb, var(--c) 55%, #ffffff);
-  }
-  [data-theme="light"] .btn-chip { color: color-mix(in srgb, var(--c) 70%, #000); }
-  .btn-chip:hover { background: color-mix(in srgb, var(--c) 30%, transparent); }
+  .btn-ghost { background: var(--paper); color: var(--ink); }
+  .btn-ghost:hover { transform: translate(0.5px, 0.5px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn-chip { background: var(--ink); color: var(--paper); }
+  .btn-chip:hover { background: var(--accent); border-color: var(--accent); }
 
   /* ---------- Empty ---------- */
-  .empty { text-align: center; padding: 46px 20px; background: var(--card); border: 1px dashed var(--line); border-radius: 22px; margin-bottom: 30px; }
-  .empty-icon { font-size: 42px; margin-bottom: 14px; }
-  .empty h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-  .empty p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .empty {
+    text-align: center; padding: 50px 20px;
+    background: var(--paper); border: 2px dashed var(--line-soft);
+    border-radius: var(--radius-lg); margin-bottom: 30px;
+  }
+  .empty.filtered { padding: 34px 20px; }
+  .empty-icon {
+    width: 56px; height: 56px;
+    border: 2px solid var(--ink); border-radius: 50%;
+    margin: 0 auto 18px; display: grid; place-items: center;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 30px; font-style: italic; font-weight: 600;
+    color: var(--ink); background: var(--paper-2);
+  }
+  .empty.filtered .empty-icon { width: 46px; height: 46px; font-size: 24px; }
+  .empty h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 17px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.4px;
+  }
+  .empty p { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
   .empty .btn-primary { max-width: 200px; margin: 0 auto; }
-  .empty.filtered { padding: 30px 20px; }
-  .empty.filtered .empty-icon { font-size: 32px; }
 
   /* ---------- History ---------- */
-  .history { display: flex; flex-direction: column; gap: 8px; }
+  .history { display: flex; flex-direction: column; gap: 7px; margin-bottom: 30px; }
   .hitem {
     display: flex; align-items: center; gap: 12px;
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 16px; padding: 12px 14px;
-    animation: rise 0.35s ease backwards;
+    background: var(--paper); border: 2px solid var(--line);
+    border-radius: var(--radius); padding: 10px 12px;
+    animation: rise 0.3s ease backwards;
   }
   .hemoji {
-    width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px;
-    display: grid; place-items: center; font-size: 17px; background: var(--card2);
+    width: 32px; height: 32px; flex: 0 0 32px; border-radius: 3px;
+    display: grid; place-items: center; font-size: 15px;
+    background: var(--paper-2); border: 1.5px solid var(--ink);
   }
   .hinfo { flex: 1; min-width: 0; }
-  .hinfo h4 { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hinfo p { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .hamt { font-size: 13px; font-weight: 800; white-space: nowrap; }
-  .hamt.add { color: #4ade80; }
-  .hamt.sub { color: #f87171; }
+  .hinfo h4 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 13px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: -0.2px;
+  }
+  .hinfo p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; color: var(--muted); margin-top: 3px;
+    letter-spacing: 0.3px; text-transform: uppercase; font-weight: 700;
+  }
+  .hamt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; font-weight: 800; white-space: nowrap; letter-spacing: 0.2px;
+  }
+  .hamt.add { color: #3d7a3a; }
+  .hamt.sub { color: var(--accent); }
+  [data-theme="dark"] .hamt.add { color: var(--lime); }
 
   /* ---------- FAB ---------- */
   .fab {
     position: fixed; right: 20px; bottom: 24px;
-    width: 62px; height: 62px; border-radius: 21px; border: none;
-    background: var(--grad); color: #fff; font-size: 30px; font-weight: 300;
+    width: 56px; height: 56px; border-radius: 12px;
+    border: 2px solid var(--ink); background: var(--accent); color: var(--paper);
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 30px; font-style: italic; font-weight: 600;
     cursor: pointer; display: grid; place-items: center;
-    box-shadow: 0 16px 36px -8px rgba(139, 92, 246, 0.85);
-    transition: transform 0.2s; z-index: 30; line-height: 1;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 30; line-height: 1; padding-bottom: 4px;
   }
-  .fab:hover { transform: scale(1.07) rotate(90deg); }
-  .fab:active { transform: scale(0.94); }
+  .fab:hover { transform: translate(-2px, -2px) rotate(-6deg); box-shadow: 7px 7px 0 var(--ink); }
+  .fab:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 
   /* ---------- Modal ---------- */
   .overlay {
     position: fixed; inset: 0; z-index: 50;
-    background: rgba(4, 5, 10, 0.72); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+    background: rgba(20, 19, 15, 0.6);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
     display: flex; align-items: flex-end; justify-content: center;
-    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
   }
-  [data-theme="light"] .overlay { background: rgba(15, 23, 42, 0.45); }
+  [data-theme="dark"] .overlay { background: rgba(0, 0, 0, 0.75); }
   .overlay.show { opacity: 1; pointer-events: auto; }
   .modal {
-    width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
-    background: var(--modal-bg); border: 1px solid var(--line);
-    border-radius: 28px 28px 0 0; padding: 10px 22px 26px;
-    transform: translateY(100%); transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+    background: var(--paper); border: 2px solid var(--ink); border-bottom: none;
+    border-radius: 14px 14px 0 0; padding: 12px 22px 26px;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .overlay.show .modal { transform: translateY(0); }
   @media (min-width: 560px) {
     .overlay { align-items: center; padding: 20px; }
-    .modal { border-radius: 28px; padding-top: 24px; }
+    .modal {
+      border-radius: 14px; border-bottom: 2px solid var(--ink);
+      padding-top: 24px; box-shadow: 6px 6px 0 var(--ink);
+    }
   }
-  .modal-handle { width: 40px; height: 4px; border-radius: 999px; background: var(--line); margin: 6px auto 20px; }
+  .modal-handle {
+    width: 36px; height: 3px; border-radius: 999px;
+    background: var(--line-soft); margin: 6px auto 18px;
+  }
   @media (min-width: 560px) { .modal-handle { display: none; } }
-  .modal h3 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 20px; }
-
-  .field { margin-bottom: 15px; }
-  .field > label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
-  .input {
-    width: 100%; background: var(--input-bg); border: 1px solid var(--line);
-    border-radius: 14px; padding: 14px 16px; color: var(--text);
-    font-size: 15px; font-family: inherit; outline: none; transition: 0.2s;
+  .modal h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 20px; font-weight: 700; letter-spacing: -0.6px;
+    margin-bottom: 20px; padding-bottom: 12px;
+    border-bottom: 2px solid var(--line);
   }
-  .input::placeholder { color: var(--muted); opacity: 0.6; }
-  .input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16); }
+
+  .field { margin-bottom: 14px; }
+  .field > label {
+    display: block; font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; font-weight: 800; color: var(--muted);
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.7px;
+  }
+  .input {
+    width: 100%; background: var(--bg); border: 2px solid var(--ink);
+    border-radius: var(--radius); padding: 12px 14px; color: var(--ink);
+    font-size: 15px; font-family: 'Instrument Sans', sans-serif;
+    outline: none; transition: box-shadow 0.1s, transform 0.1s;
+  }
+  .input::placeholder { color: var(--muted); opacity: 0.7; }
+  .input:focus { box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
   input[type='number']::-webkit-outer-spin-button,
   input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input[type='number'] { -moz-appearance: textfield; }
 
   .row { display: flex; gap: 10px; }
-  .row > .field { flex: 1; margin-bottom: 15px; }
+  .row > .field { flex: 1; }
 
   .money {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--input-bg); border: 1px solid var(--line);
-    border-radius: 14px; padding: 0 16px; transition: 0.2s;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 2px solid var(--ink);
+    border-radius: var(--radius); padding: 0 14px;
+    transition: box-shadow 0.1s, transform 0.1s;
   }
-  .money:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16); }
-  .money span { color: var(--muted); font-weight: 700; font-size: 15px; }
+  .money:focus-within { box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+  .money span {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted); font-weight: 800; font-size: 11px; letter-spacing: 0.4px;
+  }
   .money input {
     flex: 1; width: 100%; background: none; border: none; outline: none;
-    color: var(--text); font-size: 19px; font-weight: 800;
-    padding: 15px 0; font-family: inherit;
+    color: var(--ink); font-family: 'JetBrains Mono', monospace;
+    font-size: 20px; font-weight: 800; padding: 13px 0; letter-spacing: -0.4px;
   }
-  .money input::placeholder { color: var(--muted); opacity: 0.45; }
+  .money input::placeholder { color: var(--muted); opacity: 0.4; }
 
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
   .chip {
-    background: var(--input-bg); border: 1px solid var(--line); color: var(--text);
-    padding: 9px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
-    cursor: pointer; font-family: inherit; transition: 0.15s; opacity: 0.85;
+    background: var(--bg); border: 2px solid var(--ink); color: var(--ink);
+    padding: 7px 11px; border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.3px;
+    cursor: pointer; transition: 0.1s;
   }
-  .chip:hover { border-color: #6366f1; opacity: 1; transform: translateY(-1px); }
+  .chip:hover { background: var(--ink); color: var(--paper); transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--ink); }
+  .chip:active { transform: translate(1px, 1px); box-shadow: none; }
 
-  .seg { display: flex; gap: 6px; background: var(--input-bg); border-radius: 14px; padding: 5px; margin-bottom: 20px; }
+  .seg {
+    display: flex; gap: 0; border: 2px solid var(--ink);
+    border-radius: var(--radius); padding: 0;
+    margin-bottom: 18px; overflow: hidden;
+  }
   .seg button {
-    flex: 1; padding: 11px; border: none; background: none; color: var(--muted);
-    font-weight: 800; font-size: 13px; border-radius: 10px; cursor: pointer;
-    font-family: inherit; transition: 0.2s;
+    flex: 1; padding: 11px; border: none; background: var(--paper);
+    color: var(--ink); font-family: 'JetBrains Mono', monospace;
+    font-weight: 800; font-size: 10.5px; letter-spacing: 0.6px;
+    text-transform: uppercase; cursor: pointer; transition: 0.15s;
   }
-  .seg button.active { background: var(--card); color: var(--text); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15); }
-  [data-theme="dark"] .seg button.active { background: #212538; color: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
+  .seg button + button { border-left: 2px solid var(--ink); }
+  .seg button.active { background: var(--ink); color: var(--paper); }
 
-  .emoji-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px; }
+  .emoji-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
   .emoji-btn {
-    aspect-ratio: 1; border-radius: 13px; border: 1px solid var(--line);
-    background: var(--input-bg); font-size: 19px; cursor: pointer;
-    display: grid; place-items: center; transition: 0.15s;
+    aspect-ratio: 1; border-radius: 4px;
+    border: 2px solid var(--line-soft); background: var(--bg);
+    font-size: 18px; cursor: pointer;
+    display: grid; place-items: center; transition: 0.1s;
   }
-  .emoji-btn:hover { border-color: rgba(255, 255, 255, 0.22); }
-  .emoji-btn.active { border-color: #6366f1; background: rgba(99, 102, 241, 0.2); transform: scale(1.06); }
+  .emoji-btn:hover { border-color: var(--ink); transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--ink); }
+  .emoji-btn.active {
+    border-color: var(--ink); background: var(--lime);
+    box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px);
+  }
 
   .btn-primary {
-    width: 100%; padding: 16px; border-radius: 16px; border: none;
-    background: var(--grad); color: #fff; font-weight: 800; font-size: 15px;
-    cursor: pointer; font-family: inherit;
-    box-shadow: 0 12px 26px -10px rgba(139, 92, 246, 0.9);
-    transition: transform 0.15s, filter 0.15s;
+    width: 100%; padding: 14px; border-radius: var(--radius);
+    border: 2px solid var(--ink); background: var(--accent); color: var(--paper);
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 700; font-size: 14px; letter-spacing: 0.2px;
+    cursor: pointer; box-shadow: var(--shadow);
+    transition: transform 0.1s, box-shadow 0.1s;
   }
-  .btn-primary:hover { filter: brightness(1.1); }
-  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
   .btn-danger {
-    width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(248, 113, 113, 0.35);
-    background: rgba(248, 113, 113, 0.1); color: #f87171; font-weight: 800; font-size: 14px;
-    cursor: pointer; font-family: inherit; transition: 0.15s;
+    width: 100%; padding: 12px; border-radius: var(--radius);
+    border: 2px solid var(--accent); background: transparent; color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800; font-size: 10.5px; letter-spacing: 0.6px;
+    text-transform: uppercase; cursor: pointer; transition: 0.1s;
   }
-  .btn-danger:hover { background: rgba(248, 113, 113, 0.18); }
+  .btn-danger:hover { background: var(--accent); color: var(--paper); }
 
   /* ---------- Detail modal ---------- */
   .detail-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
   .detail-emoji {
-    width: 58px; height: 58px; flex: 0 0 58px; border-radius: 18px;
-    display: grid; place-items: center; font-size: 28px;
-    background: color-mix(in srgb, var(--c) 16%, transparent);
-    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+    width: 54px; height: 54px; flex: 0 0 54px; border-radius: 6px;
+    display: grid; place-items: center; font-size: 26px;
+    background: color-mix(in srgb, var(--c, var(--accent)) 22%, var(--paper-2));
+    border: 2px solid var(--ink);
   }
-  .detail-hero h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 3px; }
-  .detail-hero p { font-size: 12px; color: var(--muted); }
-  .detail-amount { font-size: 26px; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 4px; }
-  .detail-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
-  .detail-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 6px; }
+  .detail-hero h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 19px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 3px;
+  }
+  .detail-hero p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; color: var(--muted); letter-spacing: 0.4px;
+    text-transform: uppercase; font-weight: 700;
+  }
+  .detail-amount {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 32px; font-weight: 700; letter-spacing: -1.2px;
+    margin-bottom: 4px; line-height: 1;
+  }
+  .detail-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    margin-bottom: 16px; letter-spacing: 0.3px; font-weight: 500;
+  }
+  .detail-bar {
+    height: 12px; border-radius: 2px;
+    background: var(--paper-2); border: 2px solid var(--ink);
+    overflow: hidden; margin-bottom: 6px; padding: 1px;
+  }
   .detail-bar .bar-fill { height: 100%; }
-  .detail-pct { text-align: right; font-size: 12px; font-weight: 800; color: var(--c); margin-bottom: 20px; }
-
-  .detail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-  .detail-stat { background: var(--input-bg); border: 1px solid var(--line); border-radius: 13px; padding: 12px; }
-  .detail-stat span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-  .detail-stat strong { font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; }
-
-  .detail-actions { display: flex; gap: 8px; margin-bottom: 24px; }
-  .detail-actions button { flex: 1; padding: 13px; border-radius: 13px; font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; transition: 0.15s; border: 1px solid var(--line); background: var(--input-bg); color: var(--text); }
-  .detail-actions button.primary { background: var(--grad); color: #fff; border: none; }
-  .detail-actions button:hover { transform: translateY(-1px); }
-
-  .detail-history h4 { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .detail-pct {
+    text-align: right; font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 800;
+    color: var(--c, var(--accent)); margin-bottom: 20px; letter-spacing: 0.5px;
+  }
+  .detail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .detail-stat {
+    background: var(--bg); border: 2px solid var(--line-soft);
+    border-radius: var(--radius); padding: 10px 12px;
+  }
+  .detail-stat span {
+    display: block; font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; color: var(--muted); font-weight: 800;
+    margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .detail-stat strong {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 14px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .detail-actions { display: flex; gap: 6px; margin-bottom: 20px; }
+  .detail-actions button {
+    flex: 1; padding: 11px; border-radius: var(--radius);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800; font-size: 10px; letter-spacing: 0.5px;
+    text-transform: uppercase; cursor: pointer; transition: 0.1s;
+    border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .detail-actions button:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .detail-actions button:active { transform: translate(1px, 1px); box-shadow: none; }
+  .detail-actions button.primary { background: var(--ink); color: var(--paper); }
+  .detail-actions button.delete { border-color: var(--accent); color: var(--accent); }
+  .detail-actions button.delete:hover { background: var(--accent); color: var(--paper); box-shadow: 3px 3px 0 var(--ink); }
+  .detail-history h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; font-weight: 800; color: var(--muted);
+    margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.9px;
+  }
 
   /* ---------- Settings ---------- */
   .setting-item {
     display: flex; align-items: center; justify-content: space-between;
-    width: 100%; background: var(--input-bg); border: 1px solid var(--line);
-    border-radius: 14px; padding: 15px 16px; margin-bottom: 10px;
-    color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600;
-    cursor: pointer; transition: 0.15s; text-align: left;
+    width: 100%; background: var(--bg); border: 2px solid var(--line);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px;
+    color: var(--ink); font-family: 'Instrument Sans', sans-serif;
+    font-size: 13.5px; font-weight: 600; cursor: pointer;
+    transition: 0.1s; text-align: left; box-shadow: var(--shadow-sm);
   }
-  .setting-item:hover { border-color: rgba(139, 92, 246, 0.4); }
-  .setting-item .arrow { color: var(--muted); font-size: 16px; }
-  .setting-item.danger { color: #f87171; border-color: rgba(248, 113, 113, 0.25); }
-  .setting-item.danger:hover { background: rgba(248, 113, 113, 0.08); }
+  .setting-item:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .setting-item:active { transform: translate(1px, 1px); box-shadow: none; }
+  .setting-item .arrow { color: var(--muted); font-size: 14px; font-family: 'JetBrains Mono', monospace; font-weight: 800; }
+  .setting-item.danger { color: var(--accent); border-color: var(--accent); }
+  .setting-item.danger:hover { box-shadow: 3px 3px 0 var(--accent); }
 
   /* ---------- Toast ---------- */
   .toast {
-    position: fixed; left: 50%; bottom: 104px; z-index: 100;
-    transform: translate(-50%, 24px); opacity: 0;
-    background: #1d2135; border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #fff; padding: 13px 22px; border-radius: 15px;
-    font-size: 13.5px; font-weight: 700; white-space: nowrap;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-    transition: opacity 0.3s, transform 0.3s; pointer-events: none;
+    position: fixed; left: 50%; bottom: 100px; z-index: 100;
+    transform: translate(-50%, 20px); opacity: 0;
+    background: var(--ink); color: var(--paper);
+    padding: 12px 20px; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+    white-space: nowrap; box-shadow: 3px 3px 0 var(--accent);
+    transition: opacity 0.2s, transform 0.2s; pointer-events: none;
+    max-width: calc(100vw - 40px); text-align: center;
   }
-  [data-theme="light"] .toast { background: #1e293b; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* ---------- Confetti ---------- */
   .confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
   .confetti-piece {
-    position: absolute; top: -20px; width: 10px; height: 10px; border-radius: 2px;
+    position: absolute; top: -20px;
+    width: 8px; height: 14px; border-radius: 0;
+    border: 1.5px solid var(--ink);
     animation: confettiFall var(--dur, 2.2s) cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
   }
   @keyframes confettiFall {
@@ -478,24 +705,24 @@
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
-      <div class="logo">💰</div>
+      <div class="logo">N</div>
       <div>
         <h1>Nabungin</h1>
         <p>Wujudkan targetmu</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <button class="icon-btn" id="themeToggle" aria-label="Ganti tema">🌙</button>
-      <button class="icon-btn" id="settingsBtn" aria-label="Pengaturan">⚙️</button>
+      <button class="icon-btn" id="themeToggle" aria-label="Ganti tema">◐</button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Pengaturan">⋯</button>
     </div>
   </header>
 
-  <section class="hero">
+  <section class="hero" id="heroCard" data-stamp="SALDO">
     <p class="hero-label">Total Tabungan</p>
     <h2 class="hero-value" id="totalSaved">Rp 0</h2>
     <div class="hero-meta">
       <span id="goalCount">0 target</span>
-      <span class="dot"></span>
+      <span class="dot">·</span>
       <span id="overallPct">0% dari total target</span>
     </div>
     <div class="hero-bar"><div class="hero-bar-fill" id="heroBar"></div></div>
@@ -503,24 +730,20 @@
 
   <section class="stats-grid">
     <div class="stat">
-      <div class="stat-icon">📅</div>
-      <div class="stat-value" id="statMonthly">Rp 0</div>
       <div class="stat-label">Bulan ini</div>
+      <div class="stat-value" id="statMonthly">Rp 0</div>
     </div>
     <div class="stat">
-      <div class="stat-icon">🔥</div>
+      <div class="stat-label">Streak</div>
       <div class="stat-value" id="statStreak">0 hari</div>
-      <div class="stat-label">Streak nabung</div>
     </div>
     <div class="stat">
-      <div class="stat-icon">🎯</div>
+      <div class="stat-label">Aktif</div>
       <div class="stat-value" id="statActive">0</div>
-      <div class="stat-label">Target aktif</div>
     </div>
     <div class="stat">
-      <div class="stat-icon">✅</div>
-      <div class="stat-value" id="statDone">0</div>
       <div class="stat-label">Tercapai</div>
+      <div class="stat-value" id="statDone">0</div>
     </div>
   </section>
 
@@ -534,7 +757,7 @@
 
   <section>
     <div class="section-head">
-      <h2>Target Tabungan</h2>
+      <h2 data-num="01">Target Tabungan</h2>
       <button class="text-btn" id="addGoalBtn">+ Tambah</button>
     </div>
 
@@ -565,16 +788,16 @@
 
     <div class="goals" id="goals"></div>
     <div class="empty hidden" id="empty">
-      <div class="empty-icon">🎯</div>
+      <div class="empty-icon">+</div>
       <h3>Belum ada target</h3>
-      <p>Yuk buat target tabungan pertamamu!</p>
-      <button class="btn-primary" id="emptyAdd">Buat Target</button>
+      <p>Buat target tabungan pertamamu</p>
+      <button class="btn-primary" id="emptyAdd">Mulai</button>
     </div>
   </section>
 
   <section id="historySection" class="hidden">
     <div class="section-head">
-      <h2>Riwayat Transaksi</h2>
+      <h2 data-num="02">Riwayat</h2>
       <button class="text-btn" id="clearHistory">Hapus</button>
     </div>
     <div class="history" id="history"></div>
@@ -602,15 +825,13 @@
     <div class="row">
       <div class="field">
         <label>Kategori</label>
-        <div class="select-wrap" style="flex:auto">
-          <select id="goalCategory">
-            <option value="">Tanpa</option>
-          </select>
+        <div class="select-wrap">
+          <select id="goalCategory"></select>
         </div>
       </div>
       <div class="field">
         <label>Deadline</label>
-        <input class="input" id="goalDeadline" type="date" style="padding:11px 12px; font-size:13.5px" />
+        <input class="input" id="goalDeadline" type="date" style="padding:11px 12px; font-size:13px" />
       </div>
     </div>
     <div class="field">
@@ -662,16 +883,16 @@
     <div class="modal-handle"></div>
     <h3>Pengaturan</h3>
     <button class="setting-item" id="exportBtn">
-      <span>📤 Export Data (JSON)</span>
+      <span>Export Data (JSON)</span>
       <span class="arrow">›</span>
     </button>
     <button class="setting-item" id="importBtn">
-      <span>📥 Import Data</span>
+      <span>Import Data</span>
       <span class="arrow">›</span>
     </button>
     <input type="file" id="importFile" accept=".json,application/json" hidden />
     <button class="setting-item danger" id="resetBtn">
-      <span>🗑️ Reset Semua Data</span>
+      <span>Reset Semua Data</span>
       <span class="arrow">›</span>
     </button>
   </div>
@@ -683,26 +904,20 @@
 (() => {
   'use strict';
 
-  /* ==================== Konstanta ==================== */
   const KEY = 'nabungin.v2';
   const OLD_KEY = 'nabungin.v1';
-  const COLORS = ['#6366f1', '#a855f7', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#f43f5e'];
+  const COLORS = ['#e8422a', '#c98a1a', '#5c8a3b', '#2d5a8c', '#8b2f5e', '#3d4a3a', '#a8501f'];
   const EMOJIS = ['🏖️', '✈️', '🚗', '🏠', '💻', '📱', '🎓', '💍', '🎮', '🎁', '🐱', '🏍️', '📷', '🎸'];
   const CATEGORIES = [
-    { id: 'liburan', name: 'Liburan', emoji: '✈️' },
-    { id: 'gadget', name: 'Gadget', emoji: '💻' },
-    { id: 'pendidikan', name: 'Pendidikan', emoji: '🎓' },
-    { id: 'rumah', name: 'Rumah', emoji: '🏠' },
-    { id: 'kendaraan', name: 'Kendaraan', emoji: '🚗' },
-    { id: 'hadiah', name: 'Hadiah', emoji: '🎁' },
-    { id: 'pernikahan', name: 'Pernikahan', emoji: '💍' },
-    { id: 'darurat', name: 'Dana Darurat', emoji: '🛟' },
-    { id: 'hiburan', name: 'Hiburan', emoji: '🎮' },
-    { id: 'lainnya', name: 'Lainnya', emoji: '📦' },
+    { id: 'liburan', name: 'Liburan' }, { id: 'gadget', name: 'Gadget' },
+    { id: 'pendidikan', name: 'Pendidikan' }, { id: 'rumah', name: 'Rumah' },
+    { id: 'kendaraan', name: 'Kendaraan' }, { id: 'hadiah', name: 'Hadiah' },
+    { id: 'pernikahan', name: 'Pernikahan' }, { id: 'darurat', name: 'Dana Darurat' },
+    { id: 'hiburan', name: 'Hiburan' }, { id: 'lainnya', name: 'Lainnya' },
   ];
-  const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const DAY_SHORT = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+  const MONTH_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
 
-  /* ==================== State ==================== */
   let state = loadState();
   let uiState = { search: '', filter: 'all', sort: 'default' };
   let selectedEmoji = EMOJIS[0];
@@ -713,13 +928,10 @@
   let lastTotal = 0;
   let rafId = null;
 
-  /* ==================== Persistence ==================== */
   function loadState() {
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-    if (!raw) {
-      try { raw = JSON.parse(localStorage.getItem(OLD_KEY)); } catch (e) {}
-    }
+    if (!raw) { try { raw = JSON.parse(localStorage.getItem(OLD_KEY)); } catch (e) {} }
     if (raw && Array.isArray(raw.goals)) {
       return {
         goals: raw.goals.map(normalizeGoal),
@@ -743,11 +955,8 @@
       createdAt: g.createdAt || Date.now(),
     };
   }
-  function saveState() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-  }
+  function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
-  /* ==================== Utils ==================== */
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const fmt = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
   const $ = (id) => document.getElementById(id);
@@ -758,20 +967,9 @@
     return n.toString();
   };
   const formatDate = (ts) => new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-  function tsToDateInput(ts) {
-    if (!ts) return '';
-    const d = new Date(ts);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function dateInputToTs(str) {
-    if (!str) return null;
-    const d = new Date(str + 'T23:59:59');
-    return isNaN(d.getTime()) ? null : d.getTime();
-  }
+  const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tsToDateInput = (ts) => { if (!ts) return ''; const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dateInputToTs = (str) => { if (!str) return null; const d = new Date(str + 'T23:59:59'); return isNaN(d.getTime()) ? null : d.getTime(); };
 
   let toastTimer = null;
   function toast(msg) {
@@ -783,88 +981,64 @@
   }
 
   function confetti() {
-    const colors = ['#6366f1', '#a855f7', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#f43f5e'];
+    const colors = ['#e8422a', '#c98a1a', '#5c8a3b', '#2d5a8c', '#8b2f5e', '#c9f04a', '#171612'];
     const container = document.createElement('div');
     container.className = 'confetti-container';
     document.body.appendChild(container);
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 80; i++) {
       const p = document.createElement('div');
       p.className = 'confetti-piece';
       p.style.left = Math.random() * 100 + '%';
       p.style.background = colors[Math.floor(Math.random() * colors.length)];
       p.style.setProperty('--dur', (1.8 + Math.random() * 1.2) + 's');
-      p.style.width = (6 + Math.random() * 8) + 'px';
-      p.style.height = (6 + Math.random() * 8) + 'px';
+      p.style.width = (6 + Math.random() * 6) + 'px';
+      p.style.height = (10 + Math.random() * 8) + 'px';
       p.style.animationDelay = Math.random() * 0.4 + 's';
       container.appendChild(p);
     }
     setTimeout(() => container.remove(), 3500);
   }
 
-  /* ==================== Theme ==================== */
   function applyTheme() {
     const theme = state.settings.theme || 'dark';
     document.documentElement.setAttribute('data-theme', theme);
-    $('themeToggle').textContent = theme === 'dark' ? '🌙' : '☀️';
+    $('themeToggle').textContent = theme === 'dark' ? '☀' : '☾';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080d' : '#f4f6fc');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#14130f' : '#ece7dc');
   }
   function toggleTheme() {
     state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
-    saveState();
-    applyTheme();
+    saveState(); applyTheme();
   }
 
-  /* ==================== Analytics ==================== */
   function calcStreak() {
-    const addDates = new Set(
-      state.history.filter(h => h.type === 'add').map(h => new Date(h.date).toDateString())
-    );
-    if (addDates.size === 0) return 0;
-    let streak = 0;
-    let d = new Date();
-    if (!addDates.has(d.toDateString())) d.setDate(d.getDate() - 1);
-    while (addDates.has(d.toDateString())) {
-      streak++;
-      d.setDate(d.getDate() - 1);
-    }
+    const dates = new Set(state.history.filter(h => h.type === 'add').map(h => new Date(h.date).toDateString()));
+    if (dates.size === 0) return 0;
+    let streak = 0; let d = new Date();
+    if (!dates.has(d.toDateString())) d.setDate(d.getDate() - 1);
+    while (dates.has(d.toDateString())) { streak++; d.setDate(d.getDate() - 1); }
     return streak;
   }
-
   function calcMonthly() {
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
     const end = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
-    return state.history
-      .filter(h => h.type === 'add' && h.date >= start && h.date < end)
-      .reduce((s, h) => s + h.amount, 0);
+    return state.history.filter(h => h.type === 'add' && h.date >= start && h.date < end).reduce((s, h) => s + h.amount, 0);
   }
-
   function calcDaily(goal) {
-    if (!goal.deadline) return null;
-    if (goal.saved >= goal.target) return null;
+    if (!goal.deadline || goal.saved >= goal.target) return null;
     const now = Date.now();
-    if (goal.deadline < now) {
-      return { daysLeft: 0, daily: goal.target - goal.saved, overdue: true };
-    }
+    if (goal.deadline < now) return { daysLeft: 0, daily: goal.target - goal.saved, overdue: true };
     const daysLeft = Math.max(1, Math.ceil((goal.deadline - now) / 86400000));
-    const remaining = goal.target - goal.saved;
-    return { daysLeft, daily: Math.ceil(remaining / daysLeft), overdue: false };
+    return { daysLeft, daily: Math.ceil((goal.target - goal.saved) / daysLeft), overdue: false };
   }
 
-  /* ==================== Render ==================== */
   function render() {
-    renderHero();
-    renderStats();
-    renderChart();
-    renderGoals();
-    renderHistory();
+    renderHero(); renderStats(); renderChart(); renderGoals(); renderHistory();
   }
-
   function animateValue(el, from, to) {
     cancelAnimationFrame(rafId);
-    const start = performance.now();
-    const dur = 550;
+    const start = performance.now(); const dur = 550;
     function step(t) {
       const p = Math.min(1, (t - start) / dur);
       const e = 1 - Math.pow(1 - p, 3);
@@ -873,140 +1047,114 @@
     }
     rafId = requestAnimationFrame(step);
   }
-
   function renderHero() {
     const totalSaved = state.goals.reduce((s, g) => s + g.saved, 0);
     const totalTarget = state.goals.reduce((s, g) => s + g.target, 0);
     const pct = totalTarget > 0 ? Math.min(100, (totalSaved / totalTarget) * 100) : 0;
-
     animateValue($('totalSaved'), lastTotal, totalSaved);
     lastTotal = totalSaved;
-
     $('goalCount').textContent = state.goals.length + ' target';
     $('overallPct').textContent = Math.round(pct) + '% dari total target';
     $('heroBar').style.width = pct + '%';
   }
-
   function renderStats() {
     $('statMonthly').textContent = fmt(calcMonthly());
     $('statStreak').textContent = calcStreak() + ' hari';
-    const active = state.goals.filter(g => g.saved < g.target).length;
-    const done = state.goals.filter(g => g.saved >= g.target).length;
-    $('statActive').textContent = active;
-    $('statDone').textContent = done;
+    $('statActive').textContent = state.goals.filter(g => g.saved < g.target).length;
+    $('statDone').textContent = state.goals.filter(g => g.saved >= g.target).length;
   }
-
   function renderChart() {
     const days = [];
     const today = new Date(); today.setHours(0, 0, 0, 0);
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(today); d.setDate(d.getDate() - i);
-      days.push(d);
+      const d = new Date(today); d.setDate(d.getDate() - i); days.push(d);
     }
     const values = days.map(d => {
-      const start = d.getTime();
-      const end = start + 86400000;
-      return state.history
-        .filter(h => h.type === 'add' && h.date >= start && h.date < end)
-        .reduce((s, h) => s + h.amount, 0);
+      const start = d.getTime(); const end = start + 86400000;
+      return state.history.filter(h => h.type === 'add' && h.date >= start && h.date < end).reduce((s, h) => s + h.amount, 0);
     });
     const max = Math.max(...values, 1);
     const total = values.reduce((s, v) => s + v, 0);
-    $('chartTotal').textContent = total > 0 ? fmt(total) : 'Belum ada';
-
+    $('chartTotal').textContent = total > 0 ? fmt(total) : '—';
     $('chartBars').innerHTML = days.map((d, i) => {
       const v = values[i];
       const pct = v > 0 ? Math.max((v / max) * 100, 10) : 4;
       const isToday = d.getTime() === today.getTime();
-      const dayIdx = d.getDay();
       return `
         <div class="chart-bar-wrap">
           <div class="chart-bar-track">
             <div class="chart-bar ${v === 0 ? 'empty' : ''}" style="height:${pct}%" title="${fmt(v)}"></div>
           </div>
-          <div class="chart-label ${isToday ? 'today' : ''}">${isToday ? 'Hari ini' : DAY_SHORT[dayIdx]}</div>
+          <div class="chart-label ${isToday ? 'today' : ''}">${isToday ? 'INI' : DAY_SHORT[d.getDay()]}</div>
         </div>`;
     }).join('');
   }
-
   function getFilteredGoals() {
     let goals = [...state.goals];
     const q = uiState.search.toLowerCase().trim();
     if (q) goals = goals.filter(g => g.name.toLowerCase().includes(q));
-
     if (uiState.filter === 'active') goals = goals.filter(g => g.saved < g.target);
     else if (uiState.filter === 'done') goals = goals.filter(g => g.saved >= g.target);
     else if (uiState.filter === 'pinned') goals = goals.filter(g => g.pinned);
-
-    const sort = uiState.sort;
-    if (sort === 'progress-desc') goals.sort((a, b) => (b.saved / b.target) - (a.saved / a.target));
-    else if (sort === 'progress-asc') goals.sort((a, b) => (a.saved / a.target) - (b.saved / b.target));
-    else if (sort === 'target-desc') goals.sort((a, b) => b.target - a.target);
-    else if (sort === 'target-asc') goals.sort((a, b) => a.target - b.target);
-    else if (sort === 'deadline') goals.sort((a, b) => (a.deadline || Infinity) - (b.deadline || Infinity));
-    else if (sort === 'name') goals.sort((a, b) => a.name.localeCompare(b.name));
-
-    // Pinned selalu di atas (stable sort)
+    const s = uiState.sort;
+    if (s === 'progress-desc') goals.sort((a, b) => (b.saved / b.target) - (a.saved / a.target));
+    else if (s === 'progress-asc') goals.sort((a, b) => (a.saved / a.target) - (b.saved / b.target));
+    else if (s === 'target-desc') goals.sort((a, b) => b.target - a.target);
+    else if (s === 'target-asc') goals.sort((a, b) => a.target - b.target);
+    else if (s === 'deadline') goals.sort((a, b) => (a.deadline || Infinity) - (b.deadline || Infinity));
+    else if (s === 'name') goals.sort((a, b) => a.name.localeCompare(b.name));
     goals.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     return goals;
   }
-
   function renderGoals() {
     const box = $('goals');
     const empty = $('empty');
     const filtered = getFilteredGoals();
-
     if (state.goals.length === 0) {
       box.innerHTML = '';
       $('toolbar').classList.add('hidden');
       $('filterTabs').classList.add('hidden');
       empty.className = 'empty';
       empty.innerHTML = `
-        <div class="empty-icon">🎯</div>
+        <div class="empty-icon">+</div>
         <h3>Belum ada target</h3>
-        <p>Yuk buat target tabungan pertamamu!</p>
-        <button class="btn-primary" id="emptyAdd">Buat Target</button>`;
+        <p>Buat target tabungan pertamamu</p>
+        <button class="btn-primary" id="emptyAdd">Mulai</button>`;
       empty.classList.remove('hidden');
       empty.querySelector('#emptyAdd').addEventListener('click', openGoalModal);
       return;
     }
-
     $('toolbar').classList.remove('hidden');
     $('filterTabs').classList.remove('hidden');
-
     if (filtered.length === 0) {
       box.innerHTML = '';
       empty.className = 'empty filtered';
       empty.innerHTML = `
-        <div class="empty-icon">🔍</div>
-        <h3>Tidak ada yang cocok</h3>
-        <p>Coba ubah kata kunci atau filter</p>`;
+        <div class="empty-icon">×</div>
+        <h3>Nggak ada hasil</h3>
+        <p>Coba ubah filter atau kata kunci</p>`;
       empty.classList.remove('hidden');
       return;
     }
     empty.classList.add('hidden');
-
     box.innerHTML = filtered.map((g, i) => {
       const pct = Math.min(100, (g.saved / g.target) * 100);
       const done = g.saved >= g.target;
       const badges = [];
-
-      if (done) {
-        badges.push('<span class="badge success">🎉 Tercapai</span>');
-      } else {
+      if (done) badges.push('<span class="badge success">Tercapai</span>');
+      else {
         const d = calcDaily(g);
         if (d) {
-          if (d.overdue) badges.push('<span class="badge danger">⚠️ Lewat deadline</span>');
-          else if (d.daysLeft === 1) badges.push('<span class="badge warn">⏰ Besok deadline</span>');
-          else badges.push(`<span class="badge warn">⏱️ ${d.daysLeft} hari lagi</span>`);
-          if (!d.overdue && d.daysLeft > 1) badges.push(`<span class="badge">📅 ${fmtShort(d.daily)}/hari</span>`);
+          if (d.overdue) badges.push('<span class="badge danger">Lewat</span>');
+          else if (d.daysLeft === 1) badges.push('<span class="badge warn">Besok</span>');
+          else badges.push(`<span class="badge warn">${d.daysLeft} hari</span>`);
+          if (!d.overdue && d.daysLeft > 1) badges.push(`<span class="badge">${fmtShort(d.daily)}/hari</span>`);
         }
       }
       if (g.category) {
         const cat = CATEGORIES.find(c => c.id === g.category);
-        if (cat) badges.push(`<span class="badge">${cat.emoji} ${cat.name}</span>`);
+        if (cat) badges.push(`<span class="badge">${cat.name}</span>`);
       }
-
       return `
         <article class="goal ${g.pinned ? 'pinned' : ''}" data-id="${g.id}" style="--c:${g.color}; animation-delay:${i * 45}ms">
           <div class="goal-top">
@@ -1032,18 +1180,15 @@
         </article>`;
     }).join('');
   }
-
   function renderHistory() {
     const section = $('historySection');
     const box = $('history');
     const items = state.history.slice(0, 25);
-
     if (items.length === 0) { section.classList.add('hidden'); return; }
     section.classList.remove('hidden');
-
     box.innerHTML = items.map((h, i) => {
       const goal = state.goals.find(g => g.id === h.goalId);
-      const emoji = goal ? goal.emoji : '💸';
+      const emoji = goal ? goal.emoji : '·';
       const isAdd = h.type === 'add';
       return `
         <div class="hitem" style="animation-delay:${i * 30}ms">
@@ -1057,31 +1202,19 @@
     }).join('');
   }
 
-  /* ==================== Modal Helpers ==================== */
-  function openOverlay(el) {
-    el.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeOverlay(el) {
-    el.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-  function closeAllOverlays() {
-    document.querySelectorAll('.overlay.show').forEach(closeOverlay);
-  }
+  function openOverlay(el) { el.classList.add('show'); document.body.style.overflow = 'hidden'; }
+  function closeOverlay(el) { el.classList.remove('show'); document.body.style.overflow = ''; }
+  function closeAllOverlays() { document.querySelectorAll('.overlay.show').forEach(closeOverlay); }
 
-  /* ==================== Goal Modal ==================== */
   function buildCategoryOptions() {
     const sel = $('goalCategory');
     sel.innerHTML = '<option value="">Tanpa Kategori</option>' +
-      CATEGORIES.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+      CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   }
-
   function openGoalModal(editId = null) {
     editingGoalId = editId;
     $('goalModalTitle').textContent = editId ? 'Edit Target' : 'Target Baru';
     $('saveGoal').textContent = editId ? 'Simpan Perubahan' : 'Simpan Target';
-
     if (editId) {
       const g = state.goals.find(x => x.id === editId);
       if (!g) return;
@@ -1091,59 +1224,43 @@
       $('goalDeadline').value = tsToDateInput(g.deadline);
       selectedEmoji = g.emoji;
     } else {
-      $('goalName').value = '';
-      $('goalTarget').value = '';
-      $('goalCategory').value = '';
-      $('goalDeadline').value = '';
+      $('goalName').value = ''; $('goalTarget').value = '';
+      $('goalCategory').value = ''; $('goalDeadline').value = '';
       selectedEmoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
     }
     renderEmojiGrid();
     openOverlay($('goalOverlay'));
     setTimeout(() => $('goalName').focus(), 320);
   }
-
   function renderEmojiGrid() {
-    $('emojiGrid').innerHTML = EMOJIS.map(
-      e => `<button class="emoji-btn ${e === selectedEmoji ? 'active' : ''}" data-emoji="${e}">${e}</button>`
-    ).join('');
+    $('emojiGrid').innerHTML = EMOJIS.map(e => `<button class="emoji-btn ${e === selectedEmoji ? 'active' : ''}" data-emoji="${e}">${e}</button>`).join('');
   }
-
   function saveGoal() {
     const name = $('goalName').value.trim();
     const target = parseInt($('goalTarget').value, 10);
     const category = $('goalCategory').value || null;
     const deadline = dateInputToTs($('goalDeadline').value);
-
-    if (!name) { toast('⚠️ Nama target belum diisi'); return; }
-    if (!target || target <= 0) { toast('⚠️ Target dana harus lebih dari 0'); return; }
-
+    if (!name) { toast('Nama target belum diisi'); return; }
+    if (!target || target <= 0) { toast('Target dana harus lebih dari 0'); return; }
     if (editingGoalId) {
       const g = state.goals.find(x => x.id === editingGoalId);
       if (!g) return;
-      g.name = name;
-      g.target = target;
-      g.category = category;
-      g.deadline = deadline;
-      g.emoji = selectedEmoji;
-      saveState();
-      render();
-      closeOverlay($('goalOverlay'));
+      g.name = name; g.target = target; g.category = category;
+      g.deadline = deadline; g.emoji = selectedEmoji;
+      saveState(); render(); closeOverlay($('goalOverlay'));
       if (detailGoalId === editingGoalId) renderDetail(editingGoalId);
-      toast('✅ Target diperbarui');
+      toast('Target diperbarui');
     } else {
-      const color = COLORS[state.goals.length % COLORS.length];
       state.goals.push({
-        id: uid(), name, target, saved: 0, emoji: selectedEmoji, color,
+        id: uid(), name, target, saved: 0, emoji: selectedEmoji,
+        color: COLORS[state.goals.length % COLORS.length],
         deadline, category, pinned: false, createdAt: Date.now(),
       });
-      saveState();
-      render();
-      closeOverlay($('goalOverlay'));
-      toast('✅ Target berhasil dibuat!');
+      saveState(); render(); closeOverlay($('goalOverlay'));
+      toast('Target dibuat');
     }
     editingGoalId = null;
   }
-
   function deleteGoal(id) {
     const g = state.goals.find(x => x.id === id);
     if (!g) return;
@@ -1151,81 +1268,60 @@
     state.goals = state.goals.filter(x => x.id !== id);
     state.history = state.history.filter(h => h.goalId !== id);
     if (detailGoalId === id) { closeOverlay($('detailOverlay')); detailGoalId = null; }
-    saveState();
-    render();
-    toast('🗑️ Target dihapus');
+    saveState(); render(); toast('Target dihapus');
   }
-
   function togglePin(id) {
     const g = state.goals.find(x => x.id === id);
     if (!g) return;
     g.pinned = !g.pinned;
-    saveState();
-    renderGoals();
-    toast(g.pinned ? '⭐ Ditambahkan ke favorit' : 'Favorit dihapus');
+    saveState(); renderGoals();
+    toast(g.pinned ? 'Ditambahkan ke favorit' : 'Favorit dihapus');
   }
 
-  /* ==================== Deposit Modal ==================== */
   function openDepositModal(id, mode) {
     const g = state.goals.find(x => x.id === id);
     if (!g) return;
-    depositGoalId = id;
-    depositMode = mode || 'add';
+    depositGoalId = id; depositMode = mode || 'add';
     $('amountInput').value = '';
     syncDepositUI();
     openOverlay($('depositOverlay'));
     setTimeout(() => $('amountInput').focus(), 320);
   }
-
   function syncDepositUI() {
     const g = state.goals.find(x => x.id === depositGoalId);
     if (!g) return;
     const isAdd = depositMode === 'add';
     $('depositTitle').textContent = (isAdd ? 'Nabung ke ' : 'Tarik dari ') + g.name;
     $('submitDeposit').textContent = isAdd ? 'Nabung Sekarang' : 'Tarik Dana';
-    document.querySelectorAll('.seg button').forEach(b => {
-      b.classList.toggle('active', b.dataset.mode === depositMode);
-    });
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === depositMode));
   }
-
   function submitDeposit() {
     const g = state.goals.find(x => x.id === depositGoalId);
     if (!g) return;
     const amount = parseInt($('amountInput').value, 10);
-    if (!amount || amount <= 0) { toast('⚠️ Masukkan jumlah yang valid'); return; }
-
+    if (!amount || amount <= 0) { toast('Masukkan jumlah yang valid'); return; }
     if (depositMode === 'add') {
       const wasDone = g.saved >= g.target;
       g.saved += amount;
       state.history.unshift({ id: uid(), goalId: g.id, name: g.name, amount, type: 'add', date: Date.now() });
       const nowDone = g.saved >= g.target;
-      saveState();
-      render();
-      closeOverlay($('depositOverlay'));
-      if (nowDone && !wasDone) {
-        confetti();
-        toast(`🎉 Selamat! Target "${g.name}" tercapai!`);
-      } else {
-        toast(`💰 ${fmt(amount)} berhasil ditabung`);
-      }
+      saveState(); render(); closeOverlay($('depositOverlay'));
+      if (nowDone && !wasDone) { confetti(); toast(`Selamat! Target "${g.name}" tercapai`); }
+      else toast(`${fmt(amount)} berhasil ditabung`);
     } else {
-      if (amount > g.saved) { toast('⚠️ Saldo target tidak mencukupi'); return; }
+      if (amount > g.saved) { toast('Saldo target tidak mencukupi'); return; }
       g.saved -= amount;
       state.history.unshift({ id: uid(), goalId: g.id, name: g.name, amount, type: 'withdraw', date: Date.now() });
-      saveState();
-      render();
-      closeOverlay($('depositOverlay'));
-      toast(`📤 ${fmt(amount)} berhasil ditarik`);
+      saveState(); render(); closeOverlay($('depositOverlay'));
+      toast(`${fmt(amount)} berhasil ditarik`);
     }
   }
 
-  /* ==================== Detail Modal ==================== */
   function openDetail(id) {
     detailGoalId = id;
     renderDetail(id);
     openOverlay($('detailOverlay'));
   }
-
   function renderDetail(id) {
     const g = state.goals.find(x => x.id === id);
     if (!g) { closeOverlay($('detailOverlay')); return; }
@@ -1234,37 +1330,36 @@
     const cat = CATEGORIES.find(c => c.id === g.category);
     const d = calcDaily(g);
     const goalHistory = state.history.filter(h => h.goalId === id).slice(0, 5);
-
+    document.getElementById('detailContent').style.setProperty('--c', g.color);
     const stats = [
       { label: 'Terkumpul', value: fmt(g.saved) },
       { label: 'Sisa', value: fmt(remaining) },
       { label: 'Deadline', value: g.deadline ? formatDate(g.deadline) : '—' },
       { label: 'Per hari', value: d && !d.overdue ? fmt(d.daily) : '—' },
     ];
-
     $('detailContent').innerHTML = `
-      <div class="detail-hero" style="--c:${g.color}">
+      <div class="detail-hero">
         <div class="detail-emoji">${g.emoji}</div>
         <div>
           <h3>${escapeHtml(g.name)}</h3>
-          <p>${cat ? cat.emoji + ' ' + cat.name : 'Tanpa kategori'}</p>
+          <p>${cat ? cat.name : 'Tanpa kategori'}</p>
         </div>
       </div>
       <div class="detail-amount">${fmt(g.saved)}</div>
       <div class="detail-sub">dari target ${fmt(g.target)}</div>
-      <div class="detail-bar" style="--c:${g.color}"><div class="bar-fill" style="width:${pct}%"></div></div>
-      <div class="detail-pct" style="--c:${g.color}">${Math.round(pct)}%</div>
+      <div class="detail-bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="detail-pct">${Math.round(pct)}%</div>
       <div class="detail-stats">
         ${stats.map(s => `<div class="detail-stat"><span>${s.label}</span><strong>${s.value}</strong></div>`).join('')}
       </div>
-      ${d && !d.overdue && d.daysLeft > 0 ? `<div class="badge warn" style="margin-bottom:20px">⏱️ Butuh ${fmt(d.daily)}/hari selama ${d.daysLeft} hari</div>` : ''}
+      ${d && !d.overdue && d.daysLeft > 0 ? `<div class="badge warn" style="margin-bottom:20px;display:inline-block">Butuh ${fmt(d.daily)}/hari · ${d.daysLeft} hari</div>` : ''}
       <div class="detail-actions">
         <button data-detail-action="withdraw">Tarik</button>
         <button class="primary" data-detail-action="deposit">+ Nabung</button>
       </div>
       <div class="detail-actions" style="margin-bottom:24px">
-        <button data-detail-action="edit">✏️ Edit</button>
-        <button data-detail-action="delete" style="color:#f87171">🗑️ Hapus</button>
+        <button data-detail-action="edit">Edit</button>
+        <button class="delete" data-detail-action="delete">Hapus</button>
       </div>
       ${goalHistory.length > 0 ? `
         <div class="detail-history">
@@ -1272,7 +1367,7 @@
           <div class="history">
             ${goalHistory.map(h => `
               <div class="hitem">
-                <div class="hemoji">${h.type === 'add' ? '💰' : '📤'}</div>
+                <div class="hemoji">${h.type === 'add' ? '+' : '−'}</div>
                 <div class="hinfo"><h4>${h.type === 'add' ? 'Nabung' : 'Tarik'}</h4><p>${formatDate(h.date)}</p></div>
                 <div class="hamt ${h.type === 'add' ? 'add' : 'sub'}">${h.type === 'add' ? '+' : '−'} ${fmt(h.amount)}</div>
               </div>
@@ -1282,18 +1377,14 @@
     `;
   }
 
-  /* ==================== Settings ==================== */
   function exportData() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `nabungin-backup-${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('📤 Data berhasil diexport');
+    a.href = url; a.download = `nabungin-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click(); URL.revokeObjectURL(url);
+    toast('Data berhasil diexport');
   }
-
   function importData(file) {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -1306,39 +1397,24 @@
           history: Array.isArray(data.history) ? data.history : [],
           settings: data.settings || { theme: 'dark' },
         };
-        saveState();
-        applyTheme();
-        render();
-        closeOverlay($('settingsOverlay'));
-        toast('📥 Data berhasil diimport');
-      } catch (err) {
-        toast('⚠️ File tidak valid');
-      }
+        saveState(); applyTheme(); render(); closeOverlay($('settingsOverlay'));
+        toast('Data berhasil diimport');
+      } catch (err) { toast('File tidak valid'); }
     };
     reader.readAsText(file);
   }
-
   function resetAll() {
-    if (!confirm('Hapus SEMUA data (target, riwayat, pengaturan)? Tindakan ini tidak bisa dibatalkan.')) return;
+    if (!confirm('Hapus SEMUA data (target, riwayat, pengaturan)?')) return;
     state = { goals: [], history: [], settings: { theme: 'dark' } };
-    saveState();
-    applyTheme();
-    render();
-    closeOverlay($('settingsOverlay'));
-    toast('🗑️ Semua data dihapus');
+    saveState(); applyTheme(); render(); closeOverlay($('settingsOverlay'));
+    toast('Semua data dihapus');
   }
 
-  /* ==================== Event Listeners ==================== */
   function bindEvents() {
-    // Topbar
     $('themeToggle').addEventListener('click', toggleTheme);
     $('settingsBtn').addEventListener('click', () => openOverlay($('settingsOverlay')));
-
-    // FAB & Tambah
     $('fab').addEventListener('click', () => openGoalModal());
     $('addGoalBtn').addEventListener('click', () => openGoalModal());
-
-    // Goal modal
     $('saveGoal').addEventListener('click', saveGoal);
     $('goalTarget').addEventListener('keydown', e => { if (e.key === 'Enter') saveGoal(); });
     $('goalName').addEventListener('keydown', e => { if (e.key === 'Enter') $('goalTarget').focus(); });
@@ -1348,8 +1424,6 @@
       selectedEmoji = btn.dataset.emoji;
       renderEmojiGrid();
     });
-
-    // Goals list (delegation)
     $('goals').addEventListener('click', e => {
       const btn = e.target.closest('[data-action]');
       if (btn) {
@@ -1364,16 +1438,8 @@
       const card = e.target.closest('.goal');
       if (card) openDetail(card.dataset.id);
     });
-
-    // Search & sort & filter
-    $('searchInput').addEventListener('input', e => {
-      uiState.search = e.target.value;
-      renderGoals();
-    });
-    $('sortSelect').addEventListener('change', e => {
-      uiState.sort = e.target.value;
-      renderGoals();
-    });
+    $('searchInput').addEventListener('input', e => { uiState.search = e.target.value; renderGoals(); });
+    $('sortSelect').addEventListener('change', e => { uiState.sort = e.target.value; renderGoals(); });
     $('filterTabs').addEventListener('click', e => {
       const tab = e.target.closest('[data-filter]');
       if (!tab) return;
@@ -1381,13 +1447,8 @@
       document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t === tab));
       renderGoals();
     });
-
-    // Deposit modal
     document.querySelectorAll('.seg button').forEach(b => {
-      b.addEventListener('click', () => {
-        depositMode = b.dataset.mode;
-        syncDepositUI();
-      });
+      b.addEventListener('click', () => { depositMode = b.dataset.mode; syncDepositUI(); });
     });
     $('quickChips').addEventListener('click', e => {
       const chip = e.target.closest('[data-amt]');
@@ -1397,8 +1458,6 @@
     });
     $('submitDeposit').addEventListener('click', submitDeposit);
     $('amountInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitDeposit(); });
-
-    // Detail modal actions
     $('detailContent').addEventListener('click', e => {
       const btn = e.target.closest('[data-detail-action]');
       if (!btn) return;
@@ -1410,17 +1469,10 @@
       else if (action === 'edit') { closeOverlay($('detailOverlay')); openGoalModal(id); }
       else if (action === 'delete') { closeOverlay($('detailOverlay')); deleteGoal(id); }
     });
-
-    // History clear
     $('clearHistory').addEventListener('click', () => {
       if (!confirm('Hapus semua riwayat transaksi?')) return;
-      state.history = [];
-      saveState();
-      render();
-      toast('🗑️ Riwayat dihapus');
+      state.history = []; saveState(); render(); toast('Riwayat dihapus');
     });
-
-    // Settings
     $('exportBtn').addEventListener('click', exportData);
     $('importBtn').addEventListener('click', () => $('importFile').click());
     $('importFile').addEventListener('change', e => {
@@ -1429,8 +1481,6 @@
       e.target.value = '';
     });
     $('resetBtn').addEventListener('click', resetAll);
-
-    // Close overlays on backdrop click
     document.querySelectorAll('.overlay').forEach(ov => {
       ov.addEventListener('click', e => {
         if (e.target === ov) {
@@ -1441,17 +1491,18 @@
       });
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        closeAllOverlays();
-        editingGoalId = null;
-        detailGoalId = null;
-      }
+      if (e.key === 'Escape') { closeAllOverlays(); editingGoalId = null; detailGoalId = null; }
     });
   }
 
-  /* ==================== Init ==================== */
+  function updateHeroStamp() {
+    const now = new Date();
+    $('heroCard').setAttribute('data-stamp', MONTH_SHORT[now.getMonth()] + ' · ' + now.getFullYear());
+  }
+
   buildCategoryOptions();
   applyTheme();
+  updateHeroStamp();
   renderEmojiGrid();
   bindEvents();
   render();
